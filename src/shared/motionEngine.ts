@@ -606,3 +606,80 @@ export function renderCompositionToCanvas(
         cursorX += chWidth + letterSpacingPx;
       }
       // Account for newline in typewriter count
+      if (lineIdx < allLines.length - 1) {
+        globalCharIndex++;
+      }
+    });
+
+    // Typewriter cursor block while typing
+    if (
+      layer.preset === 'typewriter' &&
+      state.visibleCharCount !== null &&
+      state.visibleCharCount <= rawText.length &&
+      Math.floor(state.timeInLayer * 3) % 2 === 0
+    ) {
+      const lastLine = allLines[allLines.length - 1] || '';
+      const lastW = measureSpacedText(ctx, lastLine, letterSpacingPx);
+      ctx.save();
+      ctx.filter = 'none';
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#D9E86C';
+      const cursorLine = Math.min(
+        allLines.length - 1,
+        rawText.slice(0, state.visibleCharCount).split('\n').length - 1
+      );
+      const subText = rawText.slice(0, state.visibleCharCount).split('\n')[cursorLine] || '';
+      const activeLineW = measureSpacedText(ctx, allLines[cursorLine] || '', letterSpacingPx);
+      const subW = measureSpacedText(ctx, subText, letterSpacingPx);
+      const cx =
+        layer.textAlign === 'left'
+          ? -layer.width / 2 + subW + 6
+          : layer.textAlign === 'right'
+            ? layer.width / 2 - activeLineW + subW + 6
+            : -activeLineW / 2 + subW + 6;
+      const cy = -totalHeight / 2 + lineH * cursorLine + lineH / 2 - layer.fontSize * 0.42;
+      ctx.fillRect(cx || lastW / 2 + 6, cy, Math.max(4, layer.fontSize * 0.08), layer.fontSize * 0.84);
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    // Selection bounding box (editor only)
+    if (options?.showGuides && options.selectedLayerId === layer.id) {
+      ctx.save();
+      ctx.translate(state.x, state.y);
+      ctx.rotate((state.rotation * Math.PI) / 180);
+      ctx.scale(state.scaleX, state.scaleY);
+      const selW = Math.max(maxLineWidth, 64) + pad * 2 + 20;
+      const selH = Math.max(totalHeight, layer.fontSize) + pad * 2 + 16;
+      ctx.strokeStyle = '#D9E86C';
+      ctx.lineWidth = 1.5 / Math.max(0.25, Math.min(state.scaleX, state.scaleY));
+      ctx.strokeRect(-selW / 2, -selH / 2, selW, selH);
+
+      // Corner handles
+      const hs = 8 / Math.max(0.25, Math.min(state.scaleX, state.scaleY));
+      const corners = [
+        [-selW / 2, -selH / 2],
+        [selW / 2, -selH / 2],
+        [selW / 2, selH / 2],
+        [-selW / 2, selH / 2],
+      ];
+      ctx.fillStyle = '#D9E86C';
+      for (const [cx, cy] of corners) {
+        ctx.fillRect(cx - hs / 2, cy - hs / 2, hs, hs);
+      }
+      ctx.restore();
+    }
+  }
+
+  ctx.restore();
+}
+
+export function isLightColor(hex: string): boolean {
+  const clean = (hex || '#171717').replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 155;
+}
