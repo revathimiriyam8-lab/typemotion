@@ -74,3 +74,79 @@ export function evaluateKeyframeTrack(
   if (t <= sorted[0].time) return sorted[0].value;
   if (t >= sorted[sorted.length - 1].time) return sorted[sorted.length - 1].value;
 
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const k0 = sorted[i];
+    const k1 = sorted[i + 1];
+    if (t >= k0.time && t <= k1.time) {
+      const span = k1.time - k0.time;
+      if (span <= 0.0001) return k1.value;
+      const raw = (t - k0.time) / span;
+      const eased = evaluateEasing(raw, k1.easing || k0.easing || 'easeOutCubic');
+      return k0.value + (k1.value - k0.value) * eased;
+    }
+  }
+  return sorted[sorted.length - 1].value;
+}
+
+/**
+ * Transform text content according to CSS textTransform.
+ */
+export function applyTextTransform(text: string, transform: TextLayer['textTransform']): string {
+  switch (transform) {
+    case 'uppercase':
+      return text.toUpperCase();
+    case 'lowercase':
+      return text.toLowerCase();
+    case 'capitalize':
+      return text.replace(/\b\w/g, (ch) => ch.toUpperCase());
+    default:
+      return text;
+  }
+}
+
+/**
+ * Compute deterministic layer visual state at composition time t (in seconds).
+ * Used identically by the live preview canvas, PNG, GIF, WebM, and SVG exporters.
+ */
+export function evaluateLayer(layer: TextLayer, t: number): EvaluatedLayerState {
+  const layerDuration = Math.max(0.05, layer.endTime - layer.startTime);
+  const timeInLayer = t - layer.startTime;
+
+  const isActiveWindow = layer.visible && t >= layer.startTime && t <= layer.endTime;
+
+  // Base values from layer properties
+  let x = layer.x;
+  let y = layer.y;
+  let rotation = layer.rotation;
+  let scaleX = layer.scaleX;
+  let scaleY = layer.scaleY;
+  let opacity = layer.opacity;
+  let letterSpacing = layer.letterSpacing;
+  let blur = layer.blur;
+  let skewX = layer.skewX;
+  const skewY = layer.skewY;
+
+  // Apply custom keyframe overrides if present
+  const kf = layer.keyframes || {};
+  const kfX = evaluateKeyframeTrack(kf.x, t);
+  const kfY = evaluateKeyframeTrack(kf.y, t);
+  const kfScale = evaluateKeyframeTrack(kf.scale, t);
+  const kfRot = evaluateKeyframeTrack(kf.rotation, t);
+  const kfOpacity = evaluateKeyframeTrack(kf.opacity, t);
+  const kfTracking = evaluateKeyframeTrack(kf.letterSpacing, t);
+  const kfBlur = evaluateKeyframeTrack(kf.blur, t);
+  const kfSkewX = evaluateKeyframeTrack(kf.skewX, t);
+
+  if (kfX !== null) x = kfX;
+  if (kfY !== null) y = kfY;
+  if (kfScale !== null) {
+    scaleX = kfScale;
+    scaleY = kfScale;
+  }
+  if (kfRot !== null) rotation = kfRot;
+  if (kfOpacity !== null) opacity = kfOpacity;
+  if (kfTracking !== null) letterSpacing = kfTracking;
+  if (kfBlur !== null) blur = kfBlur;
+  if (kfSkewX !== null) skewX = kfSkewX;
+
+  let revealProgress = 1;
