@@ -226,3 +226,79 @@ export function evaluateLayer(layer: TextLayer, t: number): EvaluatedLayerState 
     case 'none':
     case 'custom':
     default:
+      break;
+  }
+
+  // Exit preset animation
+  const exitDur = Math.max(0.05, Math.min(layer.exitDuration, layerDuration * 0.6));
+  const exitStart = layer.endTime - exitDur;
+  if (layer.exitPreset !== 'none' && t > exitStart && t <= layer.endTime) {
+    const rawExit = clamp((t - exitStart) / exitDur, 0, 1);
+    const easedExit = evaluateEasing(rawExit, 'easeOutCubic');
+    switch (layer.exitPreset) {
+      case 'fade':
+        opacity *= 1 - easedExit;
+        break;
+      case 'slide-up':
+        y -= easedExit * 70;
+        opacity *= 1 - easedExit;
+        break;
+      case 'slide-down':
+        y += easedExit * 70;
+        opacity *= 1 - easedExit;
+        break;
+      case 'scale-out': {
+        const s = 1 - easedExit * 0.45;
+        scaleX *= s;
+        scaleY *= s;
+        opacity *= 1 - easedExit;
+        break;
+      }
+      case 'blur-out':
+        blur += easedExit * 16;
+        opacity *= 1 - easedExit;
+        break;
+    }
+  }
+
+  return {
+    visible: isActiveWindow && opacity > 0.002,
+    x,
+    y,
+    rotation,
+    scaleX,
+    scaleY,
+    opacity: clamp(opacity, 0, 1),
+    letterSpacing,
+    blur: Math.max(0, blur),
+    skewX,
+    skewY,
+    revealProgress: clamp(revealProgress, 0, 1),
+    revealDirection,
+    visibleCharCount,
+    perCharMode,
+    timeInLayer,
+    layerDuration,
+    enterProgress: rawEnter,
+  };
+}
+
+/**
+ * Compute per-character offset for 'wave' and 'split-rise' modes.
+ */
+export function evaluateCharMotion(
+  layer: TextLayer,
+  state: EvaluatedLayerState,
+  charIndex: number
+): { yOffset: number; opacity: number; rotation: number } {
+  if (state.perCharMode === 'wave') {
+    const amp = layer.waveAmplitude || 18;
+    const freq = layer.waveFrequency || 1.6;
+    const phase = charIndex * 0.42;
+    const yOffset = Math.sin(state.timeInLayer * freq * Math.PI * 2 - phase) * amp;
+    const rotation = Math.cos(state.timeInLayer * freq * Math.PI * 2 - phase) * 4;
+    return { yOffset, opacity: 1, rotation };
+  }
+  if (state.perCharMode === 'split-rise') {
+    const stagger = layer.stagger || 0.04;
+    const charStart = charIndex * stagger;
