@@ -378,3 +378,79 @@ export function wrapTextLines(
       } else {
         lines.push(currentLine);
         currentLine = words[i];
+      }
+    }
+    lines.push(currentLine);
+  }
+  return lines;
+}
+
+/**
+ * Measure a text string accurately with extra letter spacing.
+ */
+export function measureSpacedText(
+  ctx: CanvasRenderingContext2D,
+  str: string,
+  letterSpacingPx: number
+): number {
+  if (!str) return 0;
+  return ctx.measureText(str).width + Math.max(0, str.length - 1) * letterSpacingPx;
+}
+
+/**
+ * Render an entire TypeMotion composition frame onto a 2D Canvas context at time t.
+ * Guarantees pixel-identical rendering across live preview, PNG, GIF, and WebM exports.
+ */
+export function renderCompositionToCanvas(
+  ctx: CanvasRenderingContext2D,
+  project: ProjectDocument,
+  t: number,
+  options?: {
+    showGuides?: boolean;
+    selectedLayerId?: string | null;
+    transparentBackground?: boolean;
+  }
+): void {
+  const { width, height } = project;
+  ctx.save();
+  ctx.clearRect(0, 0, width, height);
+
+  // Flat background fill (no gradients)
+  if (!options?.transparentBackground) {
+    ctx.fillStyle = project.backgroundColor || '#171717';
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  // Optional editor grid
+  if (options?.showGuides && project.gridVisible) {
+    ctx.save();
+    ctx.strokeStyle =
+      isLightColor(project.backgroundColor) ? 'rgba(23,23,23,0.08)' : 'rgba(245,240,232,0.08)';
+    ctx.lineWidth = 1;
+    const step = 80;
+    for (let gx = step; gx < width; gx += step) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, height);
+      ctx.stroke();
+    }
+    for (let gy = step; gy < height; gy += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.lineTo(width, gy);
+      ctx.stroke();
+    }
+    // Center crosshairs
+    ctx.strokeStyle =
+      isLightColor(project.backgroundColor) ? 'rgba(23,23,23,0.16)' : 'rgba(217,232,108,0.22)';
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(width / 2, 0);
+    ctx.lineTo(width / 2, height);
+    ctx.moveTo(0, height / 2);
+    ctx.lineTo(width, height / 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Optional safe area box
