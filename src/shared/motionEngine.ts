@@ -150,3 +150,79 @@ export function evaluateLayer(layer: TextLayer, t: number): EvaluatedLayerState 
   if (kfSkewX !== null) skewX = kfSkewX;
 
   let revealProgress = 1;
+  let revealDirection = layer.clipReveal;
+  let visibleCharCount: number | null = null;
+  let perCharMode: EvaluatedLayerState['perCharMode'] = 'none';
+
+  const enterDur = Math.max(0.05, Math.min(layer.enterDuration, layerDuration));
+  const rawEnter = clamp(timeInLayer / enterDur, 0, 1);
+  const easedEnter = evaluateEasing(rawEnter, layer.easing);
+
+  // Entrance preset animation
+  switch (layer.preset) {
+    case 'fade':
+      opacity *= easedEnter;
+      break;
+    case 'slide-up':
+      y += (1 - easedEnter) * 90;
+      opacity *= clamp(rawEnter * 1.35, 0, 1);
+      break;
+    case 'slide-down':
+      y -= (1 - easedEnter) * 90;
+      opacity *= clamp(rawEnter * 1.35, 0, 1);
+      break;
+    case 'slide-left':
+      x += (1 - easedEnter) * 140;
+      opacity *= clamp(rawEnter * 1.35, 0, 1);
+      break;
+    case 'slide-right':
+      x -= (1 - easedEnter) * 140;
+      opacity *= clamp(rawEnter * 1.35, 0, 1);
+      break;
+    case 'scale-pop': {
+      const s = 0.25 + easedEnter * 0.75;
+      scaleX *= s;
+      scaleY *= s;
+      opacity *= clamp(rawEnter * 1.8, 0, 1);
+      break;
+    }
+    case 'rotate-in':
+      rotation += (1 - easedEnter) * -28;
+      y += (1 - easedEnter) * 50;
+      opacity *= clamp(rawEnter * 1.4, 0, 1);
+      break;
+    case 'reveal-wipe':
+      revealProgress = easedEnter;
+      if (revealDirection === 'none') {
+        revealDirection = 'bottom';
+      }
+      opacity *= clamp(rawEnter * 2.5, 0, 1);
+      break;
+    case 'bounce': {
+      const bounceVal = evaluateEasing(rawEnter, 'easeOutBounce');
+      y -= (1 - bounceVal) * 140;
+      opacity *= clamp(rawEnter * 3, 0, 1);
+      break;
+    }
+    case 'wave':
+      perCharMode = 'wave';
+      opacity *= clamp(rawEnter * 2, 0, 1);
+      break;
+    case 'split-rise':
+      perCharMode = 'split-rise';
+      break;
+    case 'typewriter': {
+      const displayLen = applyTextTransform(layer.text, layer.textTransform).length;
+      const typeDur = Math.max(0.2, enterDur);
+      const p = clamp(timeInLayer / typeDur, 0, 1);
+      visibleCharCount = Math.floor(p * (displayLen + 0.001));
+      break;
+    }
+    case 'blur-in':
+      blur += (1 - easedEnter) * 18;
+      letterSpacing += (1 - easedEnter) * 0.14;
+      opacity *= easedEnter;
+      break;
+    case 'none':
+    case 'custom':
+    default:
