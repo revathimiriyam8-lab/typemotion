@@ -530,3 +530,79 @@ export function renderCompositionToCanvas(
         ctx.rect(mx, my, mw, mh * p);
       } else if (state.revealDirection === 'left') {
         ctx.rect(mx, my, mw * p, mh);
+      } else if (state.revealDirection === 'right') {
+        const cw = mw * p;
+        ctx.rect(mx + mw - cw, my, cw, mh);
+      } else if (state.revealDirection === 'center') {
+        const ch = mh * p;
+        ctx.rect(mx, my + (mh - ch) / 2, mw, ch);
+      }
+      ctx.clip();
+    }
+
+    // Optional solid background plate behind text
+    if (layer.backgroundColor && layer.backgroundColor !== 'transparent') {
+      ctx.save();
+      ctx.fillStyle = layer.backgroundColor;
+      ctx.fillRect(-boxW / 2, -boxH / 2, boxW, boxH);
+      ctx.restore();
+    }
+
+    // Shadow settings
+    if (layer.shadowBlur > 0 || layer.shadowOffsetX !== 0 || layer.shadowOffsetY !== 0) {
+      ctx.shadowColor = layer.shadowColor || 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = layer.shadowBlur;
+      ctx.shadowOffsetX = layer.shadowOffsetX;
+      ctx.shadowOffsetY = layer.shadowOffsetY;
+    }
+
+    // Track cumulative character index for typewriter / wave / split-rise
+    let globalCharIndex = 0;
+
+    allLines.forEach((line, lineIdx) => {
+      const lineY = -totalHeight / 2 + lineH * lineIdx + lineH / 2;
+      const lineW = measureSpacedText(ctx, line, letterSpacingPx);
+      let startX = -lineW / 2;
+      if (layer.textAlign === 'left') {
+        startX = -layer.width / 2;
+      } else if (layer.textAlign === 'right') {
+        startX = layer.width / 2 - lineW;
+      }
+
+      const chars = Array.from(line);
+      let cursorX = startX;
+
+      for (let ci = 0; ci < chars.length; ci++) {
+        const ch = chars[ci];
+        const chWidth = ctx.measureText(ch).width;
+        const idx = globalCharIndex++;
+
+        if (state.visibleCharCount !== null && idx >= state.visibleCharCount) {
+          cursorX += chWidth + letterSpacingPx;
+          continue;
+        }
+
+        const charMotion = evaluateCharMotion(layer, state, idx);
+
+        ctx.save();
+        ctx.translate(cursorX + chWidth / 2, lineY + charMotion.yOffset);
+        if (charMotion.rotation !== 0) {
+          ctx.rotate((charMotion.rotation * Math.PI) / 180);
+        }
+        ctx.globalAlpha = state.opacity * charMotion.opacity;
+        ctx.textAlign = 'center';
+
+        if (layer.strokeWidth > 0) {
+          ctx.strokeStyle = layer.strokeColor || '#F5F0E8';
+          ctx.lineWidth = layer.strokeWidth;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(ch, 0, 0);
+        }
+
+        ctx.fillStyle = layer.color || '#F5F0E8';
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+
+        cursorX += chWidth + letterSpacingPx;
+      }
+      // Account for newline in typewriter count
