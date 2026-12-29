@@ -346,3 +346,90 @@ export async function exportCompositionToWebM(
 
   const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
     ? 'video/webm;codecs=vp9'
+    : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+      ? 'video/webm;codecs=vp8'
+      : 'video/webm';
+
+  const stream = canvas.captureStream(fps);
+  const recorder = new MediaRecorder(stream, {
+    mimeType,
+    videoBitsPerSecond: 4_500_000,
+  });
+
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = (ev) => {
+    if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+  };
+
+  // Pre-render frame 0
+  ctx.save();
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  renderCompositionToCanvas(ctx, project, 0, { showGuides: false });
+  ctx.restore();
+
+  const durationMs = Math.max(300, project.duration * 1000);
+
+  await new Promise<void>((resolve, reject) => {
+    let rafId = 0;
+    const startTs = performance.now();
+
+    const cleanup = () => {
+      cancelAnimationFrame(rafId);
+      stream.getTracks().forEach((tr) => tr.stop());
+    };
+
+    recorder.onstop = () => {
+      cleanup();
+      if (options?.signal?.aborted) {
+        reject(new Error('Export cancelled.'));
+        return;
+      }
+      const blob = new Blob(chunks, { type: mimeType });
+      triggerDownload(blob, `${sanitizeFilename(project.title)}.webm`);
+      resolve();
+    };
+
+    recorder.onerror = () => {
+      cleanup();
+      reject(new Error('WebM recording failed.'));
+    };
+
+    recorder.start(100);
+
+    const tick = (now: number) => {
+      if (options?.signal?.aborted) {
+        recorder.stop();
+        return;
+      }
+      const elapsed = now - startTs;
+      const t = Math.min(project.duration, elapsed / 1000);
+
+      ctx.save();
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      renderCompositionToCanvas(ctx, project, t, { showGuides: false });
+      ctx.restore();
+
+      const pct = Math.min(1, elapsed / durationMs);
+      options?.onProgress?.(pct, `Recording ${t.toFixed(1)}s of ${project.duration.toFixed(1)}s`);
+
+      if (elapsed >= durationMs) {
+        setTimeout(() => {
+          if (recorder.state !== 'inactive') recorder.stop();
+        }, 80);
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+  });
+}
+
+/**
+ * Download the project document as a portable JSON file.
+ */
+export function exportProjectToJSON(project: ProjectDocument): void {
+  const json = JSON.stringify(project, null, 2);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+  triggerDownload(blob, `${sanitizeFilename(project.title)}.typemotion.json`);
+}
