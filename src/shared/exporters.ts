@@ -259,3 +259,90 @@ export async function exportCompositionToGIF(
     onProgress?: (progress: number, label: string) => void;
     signal?: AbortSignal;
   }
+): Promise<void> {
+  await ensureProjectFonts(project);
+  const fps = Math.max(8, Math.min(24, options?.fps ?? 15));
+  const maxWidth = options?.maxWidth ?? 640;
+  const scale = Math.min(1, maxWidth / project.width);
+  const outW = Math.max(64, Math.round(project.width * scale));
+  const outH = Math.max(64, Math.round(project.height * scale));
+  const totalFrames = Math.max(2, Math.round(project.duration * fps));
+  const delayMs = Math.round(1000 / fps);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('Canvas context unavailable for GIF export.');
+
+  const gif = GIFEncoder();
+
+  for (let i = 0; i < totalFrames; i++) {
+    if (options?.signal?.aborted) {
+      throw new Error('Export cancelled.');
+    }
+    const t = (i / totalFrames) * project.duration;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    renderCompositionToCanvas(ctx, project, t, {
+      showGuides: false,
+      selectedLayerId: null,
+    });
+    ctx.restore();
+
+    const imageData = ctx.getImageData(0, 0, outW, outH);
+    const palette = quantize(imageData.data, 128, { format: 'rgb565' });
+    const indexed = applyPalette(imageData.data, palette, 'rgb565');
+    gif.writeFrame(indexed, outW, outH, {
+      palette,
+      delay: delayMs,
+      repeat: project.loop ? 0 : -1,
+    });
+
+    const pct = (i + 1) / totalFrames;
+    options?.onProgress?.(pct, `Rendering frame ${i + 1} of ${totalFrames}`);
+    // Yield to browser paint loop so progress bar updates smoothly
+    if (i % 2 === 0) {
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+
+  gif.finish();
+  const bytes = gif.bytes();
+  const blob = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], {
+    type: 'image/gif',
+  });
+  triggerDownload(blob, `${sanitizeFilename(project.title)}.gif`);
+}
+
+/**
+ * Export the full composition as a WebM video using MediaRecorder + captureStream.
+ */
+export async function exportCompositionToWebM(
+  project: ProjectDocument,
+  options?: {
+    fps?: number;
+    maxWidth?: number;
+    onProgress?: (progress: number, label: string) => void;
+    signal?: AbortSignal;
+  }
+): Promise<void> {
+  if (!supportsWebMExport()) {
+    throw new Error('WebM video recording is not supported in this browser. Try GIF or PNG instead.');
+  }
+  await ensureProjectFonts(project);
+
+  const fps = Math.max(24, Math.min(60, options?.fps ?? 30));
+  const maxWidth = options?.maxWidth ?? 1280;
+  const scale = Math.min(1, maxWidth / project.width);
+  const outW = Math.max(64, Math.round(project.width * scale));
+  const outH = Math.max(64, Math.round(project.height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas context unavailable for WebM export.');
+
+  const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+    ? 'video/webm;codecs=vp9'
