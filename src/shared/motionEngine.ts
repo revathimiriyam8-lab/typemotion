@@ -302,3 +302,79 @@ export function evaluateCharMotion(
   if (state.perCharMode === 'split-rise') {
     const stagger = layer.stagger || 0.04;
     const charStart = charIndex * stagger;
+    const charDur = Math.max(0.25, layer.enterDuration * 0.65);
+    const raw = clamp((state.timeInLayer - charStart) / charDur, 0, 1);
+    const eased = evaluateEasing(raw, layer.easing);
+    return {
+      yOffset: (1 - eased) * layer.fontSize * 0.65,
+      opacity: clamp(raw * 1.4, 0, 1),
+      rotation: (1 - eased) * -8,
+    };
+  }
+  return { yOffset: 0, opacity: 1, rotation: 0 };
+}
+
+/**
+ * Helper to get the current base value of a keyframeable property on a layer.
+ */
+export function getLayerPropertyValue(layer: TextLayer, prop: KeyframeProperty): number {
+  switch (prop) {
+    case 'x': return Math.round(layer.x);
+    case 'y': return Math.round(layer.y);
+    case 'scale': return Number(layer.scaleX.toFixed(2));
+    case 'rotation': return Math.round(layer.rotation);
+    case 'opacity': return Number(layer.opacity.toFixed(2));
+    case 'letterSpacing': return Number(layer.letterSpacing.toFixed(2));
+    case 'blur': return Number(layer.blur.toFixed(1));
+    case 'skewX': return Math.round(layer.skewX);
+  }
+}
+
+/**
+ * Format seconds as MM:SS.f or SS.ff timecode.
+ */
+export function formatTimecode(seconds: number): string {
+  const s = Math.max(0, seconds);
+  const mins = Math.floor(s / 60);
+  const rem = s - mins * 60;
+  const whole = Math.floor(rem);
+  const hundredths = Math.floor((rem - whole) * 100);
+  if (mins > 0) {
+    return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${String(hundredths).padStart(2, '0')}`;
+  }
+  return `${String(whole).padStart(2, '0')}.${String(hundredths).padStart(2, '0')}s`;
+}
+
+/**
+ * Wrap lines to fit within maxWidth on a Canvas 2D context.
+ */
+export function wrapTextLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  letterSpacingPx: number
+): string[] {
+  const paragraphs = text.split('\n');
+  const lines: string[] = [];
+
+  const measureWithSpacing = (str: string): number => {
+    if (!str) return 0;
+    const base = ctx.measureText(str).width;
+    return base + Math.max(0, str.length - 1) * letterSpacingPx;
+  };
+
+  for (const para of paragraphs) {
+    if (!para.trim()) {
+      lines.push('');
+      continue;
+    }
+    const words = para.split(' ');
+    let currentLine = words[0] ?? '';
+
+    for (let i = 1; i < words.length; i++) {
+      const candidate = `${currentLine} ${words[i]}`;
+      if (measureWithSpacing(candidate) <= maxWidth || maxWidth <= 20) {
+        currentLine = candidate;
+      } else {
+        lines.push(currentLine);
+        currentLine = words[i];
