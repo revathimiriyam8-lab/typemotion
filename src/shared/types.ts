@@ -57,3 +57,63 @@ export interface Keyframe {
 
 export type KeyframeTrackMap = Partial<Record<KeyframeProperty, Keyframe[]>>;
 
+export interface TextLayer {
+  id: string;
+  name: string;
+  text: string;
+  visible: boolean;
+  locked: boolean;
+
+  // Spatial
+  x: number; // center x in composition pixels
+  y: number; // center y in composition pixels
+  width: number; // max box width in pixels
+  rotation: number; // degrees
+  scaleX: number;
+  scaleY: number;
+  opacity: number;
+
+  // Typography
+  fontFamily: string;
+  fontSize: number;
+  fontWeight: number;
+  lineHeight: number;
+  letterSpacing: number; // em units
+  textAlign: TextAlignMode;
+  textTransform: TextTransformMode;
+
+  // Effects
+  color: string;
+  backgroundColor: string; // 'transparent' or hex
+  backgroundPadding: number;
+  strokeColor: string;
+  strokeWidth: number;
+  shadowColor: string;
+  shadowBlur: number;
+  shadowOffsetX: number;
+  shadowOffsetY: number;
+  blur: number;
+  skewX: number;
+  skewY: number;
+  clipReveal: ClipRevealMode;
+  blendMode: BlendModeType;
+
+  // Motion
+  startTime: number;
+  endTime: number;
+  preset: AnimationPreset;
+  enterDuration: number;
+  exitPreset: ExitPreset;
+  exitDuration: number;
+  easing: EasingType;
+  stagger: number;
+  waveAmplitude: number;
+  waveFrequency: number;
+  keyframes: KeyframeTrackMap;
+}
+
+export type ProjectCategory = 'poster' | 'quote' | 'title' | 'social' | 'sequence';
+
+export interface ProjectDocument {
+  id: string;
+  ownerId: string;
