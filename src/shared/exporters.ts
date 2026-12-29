@@ -172,3 +172,90 @@ export async function exportCompositionToSVG(
           ? layer.width / 2
           : 0;
 
+    let transformAttr = `transform="translate(${state.x.toFixed(1)}, ${state.y.toFixed(1)}) rotate(${state.rotation.toFixed(1)}) skewX(${state.skewX.toFixed(1)}) scale(${state.scaleX.toFixed(3)}, ${state.scaleY.toFixed(3)})"`;
+    let classAttr = '';
+    let opacityAttr = `opacity="${state.opacity.toFixed(3)}"`;
+
+    if (animated) {
+      const { animName, cssRule } = buildSvgKeyframes(layer, Math.max(0.5, duration), idx);
+      styles.push(cssRule);
+      classAttr = `class="${animName}"`;
+      transformAttr = '';
+      opacityAttr = '';
+    }
+
+    const tspans = lines
+      .map((line, lIdx) => {
+        const ly = -totalH / 2 + lineH * lIdx + lineH / 2;
+        const visibleText =
+          !animated && state.visibleCharCount !== null
+            ? line.slice(0, state.visibleCharCount)
+            : line;
+        return `<tspan x="${xBase}" y="${ly.toFixed(1)}">${escapeXml(visibleText)}</tspan>`;
+      })
+      .join('');
+
+    const strokeAttrs =
+      layer.strokeWidth > 0
+        ? `stroke="${escapeXml(layer.strokeColor)}" stroke-width="${layer.strokeWidth}" paint-order="stroke"`
+        : '';
+
+    const bgRect =
+      layer.backgroundColor && layer.backgroundColor !== 'transparent'
+        ? (() => {
+            const estW = Math.max(
+              ...lines.map((l) => l.length * layer.fontSize * 0.62),
+              120
+            ) + layer.backgroundPadding * 2;
+            const estH = totalH + layer.backgroundPadding * 2;
+            return `<rect x="${(-estW / 2).toFixed(1)}" y="${(-estH / 2).toFixed(1)}" width="${estW.toFixed(1)}" height="${estH.toFixed(1)}" fill="${escapeXml(layer.backgroundColor)}" />`;
+          })()
+        : '';
+
+    elements.push(
+      `<g ${classAttr} ${transformAttr} ${opacityAttr} ${hasFilter ? `filter="url(#${filterId})"` : ''}>
+        ${bgRect}
+        <text
+          text-anchor="${anchor}"
+          dominant-baseline="central"
+          font-family="${escapeXml(layer.fontFamily)}, Manrope, sans-serif"
+          font-size="${layer.fontSize}"
+          font-weight="${layer.fontWeight}"
+          letter-spacing="${(state.letterSpacing * layer.fontSize).toFixed(2)}px"
+          fill="${escapeXml(layer.color)}"
+          ${strokeAttrs}
+        >${tspans}</text>
+      </g>`
+    );
+  });
+
+  const bg = options?.transparent
+    ? ''
+    : `<rect width="${width}" height="${height}" fill="${escapeXml(project.backgroundColor || '#171717')}" />`;
+
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+  <defs>${defs.join('\n')}</defs>
+  ${styles.length > 0 ? `<style>${styles.join('\n')}</style>` : ''}
+  ${bg}
+  ${elements.join('\n  ')}
+</svg>`;
+
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  triggerDownload(
+    blob,
+    `${sanitizeFilename(project.title)}${animated ? '-animated' : ''}.svg`
+  );
+}
+
+/**
+ * Export the full looping composition as an animated GIF using gifenc.
+ */
+export async function exportCompositionToGIF(
+  project: ProjectDocument,
+  options?: {
+    fps?: number;
+    maxWidth?: number;
+    onProgress?: (progress: number, label: string) => void;
+    signal?: AbortSignal;
+  }
