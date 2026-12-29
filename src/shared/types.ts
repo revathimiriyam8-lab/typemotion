@@ -117,3 +117,63 @@ export type ProjectCategory = 'poster' | 'quote' | 'title' | 'social' | 'sequenc
 export interface ProjectDocument {
   id: string;
   ownerId: string;
+  title: string;
+  description: string;
+  category: ProjectCategory;
+  width: number;
+  height: number;
+  fps: number;
+  duration: number;
+  loop: boolean;
+  backgroundColor: string;
+  gridVisible: boolean;
+  safeAreaVisible: boolean;
+  layers: TextLayer[];
+  starred?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MotionPresetItem {
+  id: string;
+  ownerId: string; // 'system' or user id
+  name: string;
+  description: string;
+  category: 'entrance' | 'kinetic' | 'emphasis' | 'editorial';
+  preset: AnimationPreset;
+  enterDuration: number;
+  exitPreset: ExitPreset;
+  exitDuration: number;
+  easing: EasingType;
+  stagger: number;
+  waveAmplitude: number;
+  waveFrequency: number;
+  clipReveal?: ClipRevealMode;
+  keyframes?: KeyframeTrackMap;
+  createdAt: string;
+}
+
+export interface UserSettings {
+  theme: 'dark' | 'light';
+  autoSave: boolean;
+  defaultFps: number;
+  defaultAspect: string;
+  snapToGrid: boolean;
+}
+
+export interface PublicUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  settings: UserSettings;
+  createdAt: string;
+}
+
+export interface EvaluatedCharOffset {
+  char: string;
+  xOffset: number;
+  yOffset: number;
+  opacity: number;
+  scale: number;
+  rotation: number;
