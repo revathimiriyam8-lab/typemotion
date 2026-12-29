@@ -136,3 +136,72 @@
 /* Skip to content link */
 .skip-link {
   position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 1000;
+  background: #D9E86C;
+  color: #171717;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  left: 16px;
+}
+
+/* ==========================================================================
+   Named Text Styles (strict Tailwind type scale, no italics, max 600/700)
+   ========================================================================== */
+.heading-1 {
+  font-size: 3.75rem; /* 60px text-6xl */
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+@media (max-width: 768px) {
+  .heading-1 {
+    font-size: 2.25rem; /* 36px text-4xl */
+    line-height: 1.1;
+  }
+}
+.heading-2 {
+  font-size: 3rem; /* 48px text-5xl */
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+@media (max-width: 768px) {
+  .heading-2 {
+    font-size: 1.875rem; /* 30px text-3xl */
+    line-height: 1.2;
+  }
+}
+.heading-3 {
+  font-size: 2.25rem; /* 36px text-4xl */
+  line-height: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.heading-4 {
+  font-size: 1.875rem; /* 30px text-3xl */
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.heading-5 {
+  font-size: 1.5rem; /* 24px text-2xl */
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.heading-6 {
+  font-size: 1.25rem; /* 20px text-xl */
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
