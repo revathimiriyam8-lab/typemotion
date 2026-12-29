@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   TypeMotion Design System Tokens
+   Layer 1: Core Colors -> Layer 2: Color System (Light & Dark modes)
+   Typography: Manrope (UI) + Geist Mono (timecodes / numeric coordinates)
+   No italics, no weights above bold (700), no background gradients.
+   ========================================================================== */
+
+:root {
+  /* Core Brand */
+  --core-ink: #171717;
+  --core-warm-white: #F5F0E8;
+  --core-pink: #F0A0C0;
+  --core-pink-hover: #E689AF;
+  --core-pink-deep: #8C345A;
+  --core-lime: #D9E86C;
+  --core-lime-hover: #C8D856;
+  --core-lime-deep: #4A5410;
+  --core-violet: #7771E8;
+  --core-violet-hover: #625CD4;
+
+  /* Allowed Dark Surfaces */
+  --dark-0: #000000;
+  --dark-1: #181818;
+  --dark-2: #1F1F1F;
+  --dark-3: #272727;
+  --dark-4: #313131;
+  --dark-warm: #131209;
+
+  /* Semantic Color System (Dark Default for Studio + Editorial Landing) */
+  --surface-canvas: #181818;
+  --surface-primary: #1F1F1F;
+  --surface-secondary: #272727;
+  --surface-tertiary: #313131;
+  --surface-deep: #000000;
+  --surface-inverted: #F5F0E8;
+  --surface-accent-pink: #F0A0C0;
+  --surface-accent-lime: #D9E86C;
+  --surface-accent-violet: #7771E8;
+
+  --border-primary: #313131;
+  --border-secondary: #3E3E3E;
+  --border-strong: #575757;
+  --border-focus: #D9E86C;
+
+  --text-primary: #F5F0E8;
+  --text-secondary: #C8C3B9;
+  --text-tertiary: #969188;
+  --text-inverted: #171717;
+  --text-error: #F27C7C;
+  --text-success: #D9E86C;
+  --text-warning: #F5C76B;
+
+  /* Motion */
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Spacing tokens */
+  --sp-0: 0px;
+  --sp-25: 2px;
+  --sp-50: 4px;
+  --sp-75: 8px;
+  --sp-100: 12px;
+  --sp-200: 16px;
+  --sp-300: 24px;
+  --sp-400: 32px;
+  --sp-500: 40px;
+  --sp-600: 48px;
