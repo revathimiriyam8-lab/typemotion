@@ -1,3 +1,6 @@
 {
   "name": "TypeMotion",
   "description": "Kinetic typography studio for creating animated posters, title sequences, quotes, and motion graphics with a live canvas, timeline, keyframes, and real exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
