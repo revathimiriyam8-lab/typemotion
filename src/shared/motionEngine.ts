@@ -454,3 +454,79 @@ export function renderCompositionToCanvas(
   }
 
   // Optional safe area box
+  if (options?.showGuides && project.safeAreaVisible) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(240,160,192,0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 6]);
+    const mx = Math.round(width * 0.08);
+    const my = Math.round(height * 0.08);
+    ctx.strokeRect(mx, my, width - mx * 2, height - my * 2);
+    ctx.restore();
+  }
+
+  // Draw layers from bottom to top
+  for (const layer of project.layers) {
+    const state = evaluateLayer(layer, t);
+    if (!state.visible) continue;
+
+    ctx.save();
+
+    // Blend mode
+    if (layer.blendMode && layer.blendMode !== 'normal') {
+      ctx.globalCompositeOperation = layer.blendMode as GlobalCompositeOperation;
+    }
+
+    ctx.globalAlpha = state.opacity;
+    ctx.translate(state.x, state.y);
+    ctx.rotate((state.rotation * Math.PI) / 180);
+    if (state.skewX !== 0 || state.skewY !== 0) {
+      const tx = Math.tan((state.skewX * Math.PI) / 180);
+      const ty = Math.tan((state.skewY * Math.PI) / 180);
+      ctx.transform(1, ty, tx, 1, 0, 0);
+    }
+    ctx.scale(state.scaleX, state.scaleY);
+
+    if (state.blur > 0.05) {
+      ctx.filter = `blur(${state.blur.toFixed(2)}px)`;
+    }
+
+    const fontSpec = `${layer.fontWeight} ${layer.fontSize}px "${layer.fontFamily}", Manrope, sans-serif`;
+    ctx.font = fontSpec;
+    ctx.textBaseline = 'middle';
+
+    const letterSpacingPx = state.letterSpacing * layer.fontSize;
+    const rawText = applyTextTransform(layer.text, layer.textTransform);
+    const allLines = wrapTextLines(ctx, rawText, layer.width, letterSpacingPx);
+    const lineH = layer.fontSize * layer.lineHeight;
+    const totalHeight = allLines.length * lineH;
+
+    // Determine bounding box for background plate & clip reveal mask
+    let maxLineWidth = 0;
+    for (const line of allLines) {
+      const w = measureSpacedText(ctx, line, letterSpacingPx);
+      if (w > maxLineWidth) maxLineWidth = w;
+    }
+    const pad = layer.backgroundColor && layer.backgroundColor !== 'transparent'
+      ? Math.max(0, layer.backgroundPadding)
+      : 0;
+    const boxW = Math.max(maxLineWidth, 24) + pad * 2;
+    const boxH = Math.max(totalHeight, layer.fontSize) + pad * 2;
+
+    // Clip reveal mask
+    if (state.revealDirection !== 'none' && state.revealProgress < 0.999) {
+      const p = state.revealProgress;
+      const maskPad = Math.max(layer.fontSize * 0.4, 24);
+      const mx = -boxW / 2 - maskPad;
+      const my = -boxH / 2 - maskPad;
+      const mw = boxW + maskPad * 2;
+      const mh = boxH + maskPad * 2;
+
+      ctx.beginPath();
+      if (state.revealDirection === 'bottom') {
+        const ch = mh * p;
+        ctx.rect(mx, my + mh - ch, mw, ch);
+      } else if (state.revealDirection === 'top') {
+        ctx.rect(mx, my, mw, mh * p);
+      } else if (state.revealDirection === 'left') {
+        ctx.rect(mx, my, mw * p, mh);
