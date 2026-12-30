@@ -157,3 +157,83 @@ Every visual value must resolve through these rules instead of being invented ad
 
 **Never use italic fonts** anywhere in the interface.
 
+**One typeface per site.** Do not pair two fonts unless the prompt explicitly asks for it. Geist Mono is allowed alongside a primary font only for code, data, or numeric UI where a monospace is functionally required.
+
+**Never use ultra bold weights** (900 / black). Cap at semibold or bold.
+
+### Copy rules
+
+**No hyphens in text.** Do not use `-` inside body copy, headings, or labels. Rewrite the phrase instead.
+
+**No orphaned words.** A single word must never sit alone on the last line. Apply `text-wrap: balance` for headings and `text-wrap: pretty` for body copy.
+
+### Type scale
+
+Always resolve font sizes to Tailwind's default type scale. Never leave arbitrary values in place, including `text-[19px]`, `font-size: 22px`, or `1.4rem`.
+
+If an existing size does not land exactly on a step, snap it to the **closest step below**, taking both the size and its paired line height.
+
+| Class | Size | Line height |
+|---|---|---|
+| `text-xs` | 12px (0.75rem) | 16px |
+| `text-sm` | 14px (0.875rem) | 20px |
+| `text-base` | 16px (1rem) | 24px |
+| `text-lg` | 18px (1.125rem) | 28px |
+| `text-xl` | 20px (1.25rem) | 28px |
+| `text-2xl` | 24px (1.5rem) | 32px |
+| `text-3xl` | 30px (1.875rem) | 36px |
+| `text-4xl` | 36px (2.25rem) | 40px |
+| `text-5xl` | 48px (3rem) | 1 |
+| `text-6xl` | 60px (3.75rem) | 1 |
+| `text-7xl` | 72px (4.5rem) | 1 |
+| `text-8xl` | 96px (6rem) | 1 |
+| `text-9xl` | 128px (8rem) | 1 |
+
+Do not combine scale snapping with independently set custom line heights elsewhere in an audit. Tracking and line height may only be adjusted **within** the value the matched step already provides, so the two rules never fight each other.
+
+### Text styles
+
+Every piece of text uses one of these named styles. Never style text with a loose size and weight. Use the names exactly as written, including capitalization.
+
+| Style | Scale step | Size / line height | Weight |
+|---|---|---|---|
+| Heading 1 | `text-6xl` | 60 / 60 | Semibold |
+| Heading 2 | `text-5xl` | 48 / 48 | Semibold |
+| Heading 3 | `text-4xl` | 36 / 40 | Semibold |
+| Heading 4 | `text-3xl` | 30 / 36 | Semibold |
+| Heading 5 | `text-2xl` | 24 / 32 | Semibold |
+| Heading 6 | `text-xl` | 20 / 28 | Semibold |
+| Title 1 | `text-xl` | 20 / 28 | Medium |
+| Title 2 | `text-lg` | 18 / 28 | Medium |
+| Title 3 | `text-base` | 16 / 24 | Medium |
+| Title 4 | `text-sm` | 14 / 20 | Medium |
+| Title 5 | `text-xs` | 12 / 16 | Medium |
+| Body 1 | `text-base` | 16 / 24 | Semibold |
+| Body 2 | `text-base` | 16 / 24 | Medium |
+| Body 3 | `text-base` | 16 / 24 | Regular |
+| Body 4 | `text-sm` | 14 / 20 | Semibold |
+| Body 5 | `text-sm` | 14 / 20 | Medium |
+| Body 6 | `text-sm` | 14 / 20 | Regular |
+| Button-lg | `text-lg` | 18 / 28 | Semibold |
+| Button-md | `text-base` | 16 / 24 | Semibold |
+| Button-sm | `text-sm` | 14 / 20 | Semibold |
+| Button-Xsm | `text-xs` | 12 / 16 | Semibold |
+| Caption 1 | `text-sm` | 14 / 20 | Medium |
+| Caption 2 | `text-sm` | 14 / 20 | Regular |
+| Caption 3 | `text-xs` | 12 / 16 | Semibold |
+| Caption 4 | `text-xs` | 12 / 16 | Medium |
+| Caption 5 | `text-xs` | 12 / 16 | Regular |
+
+How the groups work:
+
+- **Heading** for page and section headings, largest to smallest. Heading 1 is the hero.
+- **Title** for card titles, list item titles, labels that lead a block, and nav items.
+- **Body** for running text. Within each size, 1 is the strongest weight and the last is regular.
+- **Button** for text inside buttons only. Main buttons use Button-md, small header buttons use Button-sm.
+- **Caption** for metadata, helper text, badges, timestamps, and fine print.
+
+The sizes come from the type scale above, so a style never introduces an off scale value. If a project needs a new style, add the next number in its group (for example Body 7) built from a scale step, rather than inventing a new name.
+
+In code, define each style once as a reusable class or token with the same name in kebab case (`heading-1`, `body-4`, `button-md`, `caption-2`) and apply that, instead of repeating size and weight utilities on every element.
+
+## B2. Spacing
