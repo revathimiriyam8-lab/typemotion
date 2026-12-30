@@ -241,3 +241,84 @@ export function InspectorPanel({
           </button>
         ))}
       </div>
+
+      <div className="flex-1 overflow-y-auto studio-scroll p-4 space-y-5">
+        {tab === 'type' && (
+          <>
+            <div>
+              <label htmlFor="insp-text" className="caption-5 text-[#969188] block mb-1">
+                Text content
+              </label>
+              <textarea
+                id="insp-text"
+                rows={3}
+                value={selectedLayer.text}
+                onChange={(e) => update({ text: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] body-6 focus:border-[#D9E86C] focus:outline-none resize-y"
+              />
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">Font studio</p>
+              <select
+                value={selectedLayer.fontFamily}
+                onChange={(e) => update({ fontFamily: e.target.value })}
+                aria-label="Font family"
+                className="w-full px-2.5 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-2"
+              >
+                {STUDIO_FONTS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="block">
+                  <span className="caption-5 text-[#969188] block mb-1">Size (px)</span>
+                  <input
+                    type="number"
+                    min={10}
+                    max={480}
+                    value={selectedLayer.fontSize}
+                    onChange={(e) => update({ fontSize: Math.max(10, Number(e.target.value) || 24) })}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
+                  />
+                </label>
+                <label className="block">
+                  <span className="caption-5 text-[#969188] block mb-1">Weight</span>
+                  <select
+                    value={selectedLayer.fontWeight}
+                    onChange={(e) => update({ fontWeight: Number(e.target.value) })}
+                    className="w-full px-2 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-2"
+                  >
+                    <option value={400}>Regular 400</option>
+                    <option value={500}>Medium 500</option>
+                    <option value={600}>Semibold 600</option>
+                    <option value={700}>Bold 700</option>
+                  </select>
+                </label>
+              </div>
+
+              <div>
+                <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                  <span>Line height</span>
+                  <span className="font-mono-num">{selectedLayer.lineHeight.toFixed(2)}</span>
+                </div>
+                <input
+                  type="range"
+                  className="studio-range w-full"
+                  min={0.7}
+                  max={2.2}
+                  step={0.05}
+                  value={selectedLayer.lineHeight}
+                  onChange={(e) => update({ lineHeight: Number(e.target.value) })}
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                  <span>Letter spacing</span>
+                  <span className="font-mono-num">{selectedLayer.letterSpacing.toFixed(2)}em</span>
+                </div>
+                <input
