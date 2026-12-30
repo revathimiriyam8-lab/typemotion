@@ -160,3 +160,84 @@ export function InspectorPanel({
               type="number"
               min={12}
               max={60}
+              value={project.fps}
+              onChange={(e) => onUpdateProject({ fps: Math.max(12, Math.min(60, Number(e.target.value) || 30)) })}
+              className="w-full px-2.5 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
+            />
+          </label>
+        </div>
+
+        <div className="space-y-2 pt-3 border-t border-[#313131]">
+          <span className="caption-3 text-[#C8C3B9] block">Canvas background</span>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              value={project.backgroundColor}
+              onChange={(e) => onUpdateProject({ backgroundColor: e.target.value })}
+              aria-label="Canvas background color"
+              className="w-9 h-9 rounded-lg border border-[#313131] bg-transparent cursor-pointer"
+            />
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {SWATCHES.map((hex) => (
+                <button
+                  key={hex}
+                  type="button"
+                  aria-label={`Set background to ${hex}`}
+                  onClick={() => onUpdateProject({ backgroundColor: hex })}
+                  className="w-6 h-6 rounded-md border border-[#575757] cursor-pointer"
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <label className="flex items-center justify-between caption-2 text-[#C8C3B9] pt-2">
+          <span>Loop timeline playback</span>
+          <input
+            type="checkbox"
+            checked={project.loop}
+            onChange={(e) => onUpdateProject({ loop: e.target.checked })}
+            className="accent-[#D9E86C] w-4 h-4"
+          />
+        </label>
+      </aside>
+    );
+  }
+
+  const update = (patch: Partial<TextLayer>) => onUpdateLayer(selectedLayer.id, patch);
+
+  const handleSavePreset = async () => {
+    const clean = presetName.trim();
+    if (!clean) return;
+    setSavingPreset(true);
+    try {
+      await onSaveAsPreset(clean);
+      setPresetName('');
+    } finally {
+      setSavingPreset(false);
+    }
+  };
+
+  return (
+    <aside className="w-full lg:w-[292px] shrink-0 border-l border-[#313131] bg-[#1F1F1F] flex flex-col min-h-0">
+      <div className="grid grid-cols-3 p-2 gap-1 border-b border-[#313131]">
+        {(
+          [
+            { id: 'type', label: 'Type' },
+            { id: 'motion', label: 'Motion' },
+            { id: 'effects', label: 'Effects' },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`button-xsm py-1.5 rounded-lg motion-color cursor-pointer ${
+              tab === item.id ? 'bg-[#272727] text-[#D9E86C]' : 'text-[#969188] hover:text-[#F5F0E8]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
