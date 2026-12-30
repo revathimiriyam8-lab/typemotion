@@ -76,3 +76,42 @@ export function CompositionPreview({
 
     if (autoPlay && !playOnHover && !prefersReduced) {
       startTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    const handleEnter = () => {
+      if (!playOnHover || prefersReduced) return;
+      hoveredRef.current = true;
+      startTs = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const handleLeave = () => {
+      if (!playOnHover) return;
+      hoveredRef.current = false;
+      cancelAnimationFrame(rafId);
+      drawFrame(Math.min(staticTime, safeDur * 0.6));
+    };
+
+    canvas.addEventListener('pointerenter', handleEnter);
+    canvas.addEventListener('pointerleave', handleLeave);
+
+    return () => {
+      mounted = false;
+      cancelAnimationFrame(rafId);
+      canvas.removeEventListener('pointerenter', handleEnter);
+      canvas.removeEventListener('pointerleave', handleLeave);
+    };
+  }, [project, autoPlay, playOnHover, staticTime, showGuides, onTimeUpdate]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={project.width}
+      height={project.height}
+      aria-label={`${project.title} animation preview`}
+      className={`block w-full h-full object-contain ${className}`}
+    />
+  );
+}
