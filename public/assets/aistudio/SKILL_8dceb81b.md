@@ -79,3 +79,84 @@ These are the designer's own rules for working in Figma. They sit on top of the 
 The names and structure are fixed. The hex values follow the user's brand. Full name list: [Token reference → Color](#color-1).
 
 1. **`Core Colors` collection:** raw palettes. `Primary`, `Secondary`, `Accent`, `Grayscale`, and semantic palettes `Red` (error), `Green` (success) and `Yellow` (warning).
+   - Each palette has at least 10 shades, from `00` (near white) to `1000` (near black). `500` is the base hue.
+   - Build the shades from the brand's base colors.
+   - Transparent colors live here too, as a `Grayscale-Alpha` palette (`700-16` … `700-80`) with the opacity stored in the variable. An alias can't add opacity, so `Overlay/*` aliases these.
+2. **`Color System` collection:** semantic tokens with `Light` and `Dark` modes. Every value is an alias to a Core Color, never a raw hex.
+   - Groups: `Border/`, `Surface/`, `Action/`, `Text/`, `Icon/`, `Overlay/`.
+   - Each role has a base token plus the variants it needs: `-Hover`, `-Click` or `-Selected`, `-Disabled`, `-Subtle`, `-Inverted`.
+
+- Designs bind only to `Color System` tokens. A rebrand then changes only `Core Colors`.
+- Name tokens by role, never by raw color (no `Surface/Blue 500`).
+- Scope variables to what they color: `FRAME_FILL`/`SHAPE_FILL` for surfaces, `TEXT_FILL` for text, `STROKE_COLOR` for borders. Never leave `ALL_SCOPES`.
+
+### Surfaces
+
+- **Dark mode backgrounds, only these:** `#000000` · `#181818` · `#1F1F1F` · `#272727` · `#313131` · `#131209`
+- **No background gradients.** Surfaces are flat. This includes buttons and fade overlays.
+- **Hero heading** is the one gradient exception, on the text only, left to right:
+  - dark theme `#FFFFFF` → `#9B9B9B`
+  - light theme `#000000` → `#666666`
+
+  Bind both gradient stops to color variables (`boundVariables.color` on each stop) so the gradient switches with the mode.
+- **One accent color**, kept below 80% saturation.
+- **Borders go all the way around or not at all.** Never a single-side border on a card. To divide rows, use a 1px rectangle filled with a `Border/*` token, not a one-side stroke.
+
+## Contrast and accessibility
+
+- Body text: at least **4.5:1** against its background.
+- Large text (24 and up, or 18 bold and up) and UI parts (icons, input borders, focus rings): at least **3:1**.
+- On gradient headings, check contrast at the lightest end of the gradient, not the darkest.
+- Never rely on color alone to show state. Pair it with an icon, label or weight change.
+- Touch targets are at least 44 × 44 on mobile frames.
+- If a brand color fails contrast with white text, use a darker shade of the same palette for the `Action/*` token rather than changing the text.
+
+## Layout
+
+- Hero heading and subheading max width **680**.
+- No eyebrow tag (the small pill or label above a heading, like `● Design QA, not a redesign`) by default. Add one only when the user asks for it, or when an inspiration image the user uploaded shows one.
+- Desktop frames are 1440 wide, with a centered content container of 1200 to 1280.
+- Add 768 and 390 frames when the screen needs responsive versions.
+- Don't default to three equal cards in a row. Consider a two-column zig zag, an asymmetric grid or a bento layout.
+- Align shared elements across side-by-side cards: titles, prices, lists and buttons start at the same Y.
+
+## Icons
+
+- Use Phosphor, Solar or Iconamoon. Never Material Icons or Material Symbols.
+- Use one stroke weight across the whole file.
+- Import icons as SVG (`createNodeFromSvg`) and recolor them with a bound `Icon/*` token. Never redraw an icon from primitives.
+
+## Components and states
+
+- Anything used more than once is a component. Expose its text as component properties.
+- **Interactive components** get variants for **Default, Hover, Pressed, Focus, Disabled**. Inputs also get **Error** and **Filled**.
+- **Buttons** are one component set with these two properties, every combination present (25 variants per size):
+  - `Type` = Primary | Secondary | Tertiary | Error | Warning
+  - `State` = Default | Hover | Pressed | Focus | Disabled
+
+  Bind fills to `Action/*` (for example `Action/Primary`, `Action/Primary-Hover`, `Action/Primary-Click`, `Action/Primary-Disabled`), borders to `Border/*` and labels to `Text/*`. Focus adds a visible ring (2px outside stroke at 3:1 or better), not just a color change.
+- **Data views** get **Loading** (a skeleton shaped like the real layout), **Empty** (a composed getting-started view) and **Error** states.
+
+## Motion (prototype only)
+
+- Use Smart Animate with the custom bezier `0.22, 1, 0.36, 1`:
+  - 500ms for layout changes
+  - 300ms for color or opacity
+- Never use Figma's default linear or ease presets.
+
+## Content
+
+- Real draft copy, never placeholder text.
+- Use believable names, brands and numbers for the product's industry. Avoid suspiciously round figures and stock names like "Acme".
+- **Banned filler:** "revolutionize", "supercharge", "cutting edge", "effortless", "transform your workflow", "take it to the next level", "harness the power", "world class".
+- Sentence case for headings and buttons.
+
+## Landing pages
+
+When the task is a landing page, also follow the user's `landing-page-design` skill for page structure and copy (intake questions, section order, CTA rules). That includes the mandatory large tagline section with a word-by-word reveal, shown as a prototype interaction. If that skill isn't available, ask the user for it before planning sections.
+
+## File hygiene
+
+- Name every layer meaningfully (`Pricing / Card / Pro`). Never leave `Frame 427`, `Group 3`, `Vector` or `Rectangle 1`.
+- Variable collections: `spacing`, `radius`, `Core Colors` and `Color System`, with `Light` and `Dark` modes on `Color System`.
+- Text styles use the names above, grouped in folders by type.
