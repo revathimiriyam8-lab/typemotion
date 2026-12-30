@@ -566,3 +566,84 @@ export function InspectorPanel({
                     </div>
                     <input
                       type="range"
+                      className="studio-range w-full"
+                      min={2}
+                      max={64}
+                      step={1}
+                      value={selectedLayer.waveAmplitude}
+                      onChange={(e) => update({ waveAmplitude: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                      <span>Wave frequency</span>
+                      <span className="font-mono-num">{selectedLayer.waveFrequency.toFixed(2)}Hz</span>
+                    </div>
+                    <input
+                      type="range"
+                      className="studio-range w-full"
+                      min={0.3}
+                      max={4}
+                      step={0.1}
+                      value={selectedLayer.waveFrequency}
+                      onChange={(e) => update({ waveFrequency: Number(e.target.value) })}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">Exit animation</p>
+              <select
+                value={selectedLayer.exitPreset}
+                onChange={(e) => update({ exitPreset: e.target.value as ExitPreset })}
+                aria-label="Exit animation"
+                className="w-full px-2.5 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-2"
+              >
+                {EXIT_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+              <div>
+                <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                  <span>Exit duration</span>
+                  <span className="font-mono-num">{selectedLayer.exitDuration.toFixed(2)}s</span>
+                </div>
+                <input
+                  type="range"
+                  className="studio-range w-full"
+                  min={0.1}
+                  max={2.5}
+                  step={0.05}
+                  value={selectedLayer.exitDuration}
+                  onChange={(e) => update({ exitDuration: Number(e.target.value) })}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">
+                Add keyframe at <span className="font-mono-num text-[#D9E86C]">{currentTime.toFixed(2)}s</span>
+              </p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {KEYFRAME_PROPERTIES.map((prop) => {
+                  const count = selectedLayer.keyframes?.[prop.key]?.length || 0;
+                  return (
+                    <button
+                      key={prop.key}
+                      type="button"
+                      onClick={() => onAddKeyframeAtPlayhead(selectedLayer.id, prop.key)}
+                      className="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-[#313131] bg-[#181818] hover:border-[#D9E86C] caption-5 text-[#C8C3B9] hover:text-[#F5F0E8] cursor-pointer"
+                    >
+                      <span className="truncate">{prop.label}</span>
+                      <span className="flex items-center gap-0.5 text-[#D9E86C] font-mono-num">
+                        <Diamond size={10} weight={count > 0 ? 'fill' : 'regular'} />
+                        {count > 0 ? count : ''}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
