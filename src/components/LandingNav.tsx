@@ -92,3 +92,50 @@ export function LandingNav({ isAuthenticated, onNavigate }: LandingNavProps) {
         className={`fixed inset-0 z-40 md:hidden bg-[#181818]/96 backdrop-blur-xl transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
+      >
+        <nav
+          aria-label="Mobile"
+          className="flex flex-col justify-center h-full px-8 gap-6"
+        >
+          {NAV_LINKS.map((link, idx) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={(e) => {
+                e.preventDefault();
+                handleLink(link.href);
+              }}
+              className="heading-3 text-[#F5F0E8] hover:text-[#D9E86C] motion-base"
+              style={{
+                opacity: menuOpen ? 1 : 0,
+                transform: menuOpen ? 'translateY(0px)' : 'translateY(24px)',
+                transitionDelay: menuOpen ? `${Math.min(idx * 60, 240)}ms` : '0ms',
+              }}
+            >
+              {link.label}
+            </a>
+          ))}
+          <div
+            className="pt-6 border-t border-[#313131] flex flex-col gap-3 motion-base"
+            style={{
+              opacity: menuOpen ? 1 : 0,
+              transform: menuOpen ? 'translateY(0px)' : 'translateY(24px)',
+              transitionDelay: menuOpen ? '300ms' : '0ms',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onNavigate(isAuthenticated ? '/dashboard' : '/auth?mode=login');
+              }}
+              className="button-md w-full py-3 px-4 rounded-lg border border-[#313131] text-[#F5F0E8] hover:bg-[#272727] motion-color text-center cursor-pointer"
+            >
+              {isAuthenticated ? 'Go to dashboard' : 'Sign in'}
+            </button>
+          </div>
+        </nav>
+      </div>
+    </>
+  );
+}
