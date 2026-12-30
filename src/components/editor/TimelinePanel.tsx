@@ -245,3 +245,86 @@ export function TimelinePanel({
                   className={`w-full h-9 px-2 flex items-center gap-1.5 border-b border-[#313131] text-left cursor-pointer ${
                     layer.id === selectedLayerId ? 'bg-[#272727] text-[#D9E86C]' : 'text-[#C8C3B9]'
                   }`}
+                >
+                  {hasKfs ? (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setExpandedLayerIds((prev) => ({
+                          ...prev,
+                          [layer.id]: !prev[layer.id],
+                        }));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.stopPropagation();
+                          setExpandedLayerIds((prev) => ({
+                            ...prev,
+                            [layer.id]: !prev[layer.id],
+                          }));
+                        }
+                      }}
+                      className="p-0.5 text-[#969188] hover:text-[#F5F0E8]"
+                    >
+                      {isExpanded ? <CaretDown size={12} /> : <CaretRight size={12} />}
+                    </span>
+                  ) : (
+                    <span className="w-4" />
+                  )}
+                  <span className="caption-4 truncate flex-1">{layer.name}</span>
+                </button>
+
+                {isExpanded &&
+                  KEYFRAME_PROPERTIES.map((prop) => {
+                    const list = layer.keyframes?.[prop.key];
+                    if (!list || list.length === 0) return null;
+                    return (
+                      <div
+                        key={prop.key}
+                        className="h-7 px-7 flex items-center border-b border-[#313131] bg-[#181818] caption-5 text-[#969188]"
+                      >
+                        {prop.label}
+                      </div>
+                    );
+                  })}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Ruler and clip bars */}
+        <div className="flex-1 overflow-y-auto studio-scroll relative bg-[#181818]">
+          <div ref={trackAreaRef} className="relative min-h-full select-none">
+            {/* Scrubber ruler */}
+            <div
+              onPointerDown={handleRulerPointerDown}
+              onPointerMove={handleRulerPointerMove}
+              className="sticky top-0 z-20 h-7 border-b border-[#313131] bg-[#1F1F1F] cursor-ew-resize relative"
+            >
+              {Array.from({ length: tickCount + 1 }).map((_, idx) => {
+                const frac = idx / tickCount;
+                const sec = frac * duration;
+                return (
+                  <div
+                    key={idx}
+                    className="absolute top-0 bottom-0 flex flex-col justify-between"
+                    style={{ left: `${frac * 100}%` }}
+                  >
+                    <span className="font-mono-num text-[10px] text-[#969188] pl-1 pt-0.5 whitespace-nowrap">
+                      {sec.toFixed(1)}s
+                    </span>
+                    <span className="w-px h-2 bg-[#575757]" />
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Layer clips */}
+            {project.layers.map((layer) => {
+              const startPct = (layer.startTime / duration) * 100;
+              const widthPct = Math.max(2, ((layer.endTime - layer.startTime) / duration) * 100);
+              const isSelected = layer.id === selectedLayerId;
+              const isExpanded = Boolean(expandedLayerIds[layer.id]);
+
