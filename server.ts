@@ -302,3 +302,79 @@ app.patch('/api/auth/profile', requireAuth, (req: AuthedRequest, res: Response) 
     return;
   }
   if (parsed.data.name) {
+    users[idx].name = parsed.data.name;
+  }
+  if (parsed.data.settings) {
+    users[idx].settings = {
+      ...users[idx].settings,
+      ...parsed.data.settings,
+    };
+  }
+  writeUsers(users);
+  res.json({ user: toPublicUser(users[idx]) });
+});
+
+app.post('/api/auth/password', requireAuth, (req: AuthedRequest, res: Response) => {
+  const schema = z.object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(8, 'New password must be at least 8 characters.').max(128),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid password change.' });
+    return;
+  }
+  const users = readUsers();
+  const idx = users.findIndex((u) => u.id === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Account not found.' });
+    return;
+  }
+  if (!verifyPassword(parsed.data.currentPassword, users[idx].passwordHash, users[idx].salt)) {
+    res.status(400).json({ error: 'Current password is incorrect.' });
+    return;
+  }
+  const { hash, salt } = hashPassword(parsed.data.newPassword);
+  users[idx].passwordHash = hash;
+  users[idx].salt = salt;
+  writeUsers(users);
+
+  revokeAllUserSessions(users[idx].id);
+  const newToken = createSession(users[idx].id);
+  setSessionCookie(req, res, newToken);
+  res.json({ ok: true });
+});
+
+app.get('/api/projects', requireAuth, (req: AuthedRequest, res: Response) => {
+  const list = readProjects()
+    .filter((p) => p.ownerId === req.user!.id)
+    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  res.json({ projects: list });
+});
+
+app.get('/api/projects/:id', requireAuth, (req: AuthedRequest, res: Response) => {
+  const project = readProjects().find(
+    (p) => p.id === req.params.id && p.ownerId === req.user!.id
+  );
+  if (!project) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  res.json({ project });
+});
+
+app.post('/api/projects', requireAuth, (req: AuthedRequest, res: Response) => {
+  const parsed = projectInputSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid project data.' });
+    return;
+  }
+  const now = new Date().toISOString();
+  const project: ProjectDocument = {
+    id: `proj_${crypto.randomUUID()}`,
+    ownerId: req.user!.id,
+    ...parsed.data,
+    layers: parsed.data.layers.map((layer) => ({
+      ...layer,
+      keyframes: layer.keyframes as ProjectDocument['layers'][number]['keyframes'],
+    })),
