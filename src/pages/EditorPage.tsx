@@ -686,3 +686,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
                 : 'border-[#313131] bg-[#181818] text-[#969188]'
             }`}
           >
+            <GridFour size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={() => commitChange((p) => ({ ...p, safeAreaVisible: !p.safeAreaVisible }))}
+            aria-label="Toggle safe area guides"
+            className={`hidden sm:flex w-8 h-8 rounded-lg border items-center justify-center cursor-pointer ${
+              project.safeAreaVisible
+                ? 'border-[#F0A0C0] bg-[#272727] text-[#F0A0C0]'
+                : 'border-[#313131] bg-[#181818] text-[#969188]'
+            }`}
+          >
+            <FrameCorners size={15} />
+          </button>
+
+          <div className="hidden md:flex items-center gap-1 mx-1 border border-[#313131] rounded-lg bg-[#181818] px-1">
+            <button
+              type="button"
+              aria-label="Zoom out"
+              onClick={() => setZoom((z) => Math.max(0.2, Number((z - 0.1).toFixed(2))))}
+              className="p-1.5 text-[#C8C3B9] hover:text-[#F5F0E8] cursor-pointer"
+            >
+              <MagnifyingGlassMinus size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setZoom(0.65);
+                setPan({ x: 0, y: 0 });
+              }}
+              className="font-mono-num caption-5 text-[#F5F0E8] px-1 cursor-pointer"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom in"
+              onClick={() => setZoom((z) => Math.min(2, Number((z + 0.1).toFixed(2))))}
+              className="p-1.5 text-[#C8C3B9] hover:text-[#F5F0E8] cursor-pointer"
+            >
+              <MagnifyingGlassPlus size={14} />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsPlaying((v) => !v)}
+            className="hidden sm:inline-flex items-center gap-1.5 button-xsm px-3 py-2 rounded-lg border border-[#313131] bg-[#181818] hover:bg-[#272727] text-[#F5F0E8] cursor-pointer"
+          >
+            {isPlaying ? <Pause size={13} weight="fill" /> : <Play size={13} weight="fill" />}
+            {isPlaying ? 'Pause' : 'Preview'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleManualSave}
+            aria-label="Save project"
+            className="w-8 h-8 rounded-lg border border-[#313131] bg-[#181818] hover:bg-[#272727] text-[#F5F0E8] flex items-center justify-center cursor-pointer"
+          >
+            <FloppyDisk size={15} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsPlaying(false);
+              setExportOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 button-xsm btn-press px-3 py-2 rounded-lg bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] cursor-pointer whitespace-nowrap"
+          >
+            <DownloadSimple size={14} weight="bold" />
+            Export
+          </button>
+        </div>
+      </header>
+
+      {/* Main 3-column studio layout */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden">
+        <LayerPanel
+          layers={project.layers}
+          selectedLayerId={selectedLayerId}
+          presets={presets}
+          onSelectLayer={setSelectedLayerId}
+          onAddLayer={handleAddLayer}
+          onUpdateLayer={handleUpdateLayer}
+          onDeleteLayer={handleDeleteLayer}
