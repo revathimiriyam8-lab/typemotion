@@ -113,3 +113,61 @@ function AppRouter() {
     view = (
       <AuthPage
         initialMode={mode}
+        onNavigate={navigate}
+        onSuccess={() => {
+          if (tpl) {
+            handleOpenTemplate(tpl);
+          } else {
+            navigate('/dashboard');
+          }
+        }}
+      />
+    );
+  } else if (pathname === '/dashboard') {
+    view = loading ? (
+      <div className="min-h-screen bg-[#181818] text-[#F5F0E8] flex items-center justify-center">
+        <p className="body-5 text-[#C8C3B9]">Loading workspace...</p>
+      </div>
+    ) : (
+      <DashboardPage
+        onNavigate={navigate}
+        onOpenProject={(id) => navigate(`/editor/${id}`)}
+        onToast={pushToast}
+      />
+    );
+  } else if (pathname.startsWith('/editor/')) {
+    const projectId = pathname.slice('/editor/'.length);
+    view = loading ? (
+      <div className="min-h-screen bg-[#181818] text-[#F5F0E8] flex items-center justify-center">
+        <p className="body-5 text-[#C8C3B9]">Loading studio...</p>
+      </div>
+    ) : (
+      <EditorPage
+        projectId={projectId}
+        onBack={() => navigate('/dashboard')}
+        onToast={pushToast}
+      />
+    );
+  } else if (pathname === '/privacy') {
+    view = <LegalPage kind="privacy" onNavigate={navigate} />;
+  } else if (pathname === '/terms') {
+    view = <LegalPage kind="terms" onNavigate={navigate} />;
+  } else {
+    view = <NotFoundPage onNavigate={navigate} />;
+  }
+
+  return (
+    <>
+      {view}
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppRouter />
+    </AuthProvider>
+  );
+}
