@@ -169,3 +169,89 @@ export function LandingPage({ isAuthenticated, onNavigate, onOpenTemplate }: Lan
                     >
                       {item.label}
                     </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-xl overflow-hidden bg-[#131209] aspect-video">
+                <CompositionPreview
+                  project={heroProject}
+                  autoPlay={true}
+                  showGuides={true}
+                  onTimeUpdate={setHeroTime}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Problem to solution */}
+        <section className="py-20 px-4 sm:px-8">
+          <RevealBlock className="mx-auto max-w-[1200px]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-5">
+                <p className="caption-3 text-[#F0A0C0] mb-3">Why TypeMotion exists</p>
+                <h2 className="heading-3 text-[#F5F0E8]">
+                  Full video suites bury typography under menus
+                </h2>
+              </div>
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-6">
+                  <p className="title-3 text-[#F5F0E8]">Before</p>
+                  <p className="body-6 text-[#C8C3B9] mt-2">
+                    Setting up a single animated headline means waiting on heavy desktop renders, duplicating nested timelines, and exporting giant files just to test spacing.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#313131] bg-[#272727] p-6">
+                  <p className="title-3 text-[#D9E86C]">With TypeMotion</p>
+                  <p className="body-6 text-[#F5F0E8] mt-2">
+                    Open a poster or title frame, drag your words into position, pick a motion preset or drop keyframes directly on the track, and export the moment the timing feels right.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* Mandatory scroll-triggered tagline reveal */}
+        <TaglineReveal />
+
+        {/* Capabilities / Benefits Bento */}
+        <section id="capabilities" className="py-24 px-4 sm:px-8">
+          <RevealBlock className="mx-auto max-w-[1200px]">
+            <div className="max-w-[680px] mb-12">
+              <p className="caption-3 text-[#D9E86C] mb-3">Studio capabilities</p>
+              <h2 className="heading-2 text-[#F5F0E8]">
+                Built specifically around type in motion
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
+              <article className="md:col-span-4 rounded-2xl border border-[#313131] bg-[#1F1F1F] p-8 flex flex-col justify-between gap-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="max-w-[460px]">
+                    <TextT size={28} className="text-[#D9E86C] mb-4" />
+                    <h3 className="heading-5 text-[#F5F0E8]">Direct manipulation typography canvas</h3>
+                    <p className="body-3 text-[#C8C3B9] mt-3">
+                      Place, drag, rotate, and align independent text layers directly on any poster or cinema canvas. Tune font family, weight, tracking, line height, outlines, blur, shadows, and clip masks while watching motion live.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-6 pt-4 border-t border-[#313131] caption-2 text-[#969188]">
+                  <span>Drag and drop positioning</span>
+                  <span>Grid and safe area guides</span>
+                  <span>Zoom and pan viewport</span>
+                </div>
+              </article>
+
+              <article className="md:col-span-2 rounded-2xl border border-[#313131] bg-[#1F1F1F] p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <Stack size={28} className="text-[#F0A0C0] mb-4" />
+                  <h3 className="heading-5 text-[#F5F0E8]">Structured layer control</h3>
+                  <p className="body-6 text-[#C8C3B9] mt-3">
+                    Reorder depth, rename tracks, duplicate blocks, toggle visibility, and lock finished type so you never nudge an aligned baseline.
+                  </p>
+                </div>
+                <p className="caption-2 text-[#969188]">Independent timing per layer</p>
+              </article>
+
