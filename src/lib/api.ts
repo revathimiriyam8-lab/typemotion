@@ -40,3 +40,46 @@ export const api = {
     request<{ ok: boolean }>('/api/auth/password', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+
+  getTemplates: () =>
+    request<{ templates: Omit<ProjectDocument, 'ownerId' | 'createdAt' | 'updatedAt'>[] }>(
+      '/api/templates'
+    ),
+  getStorageStatus: () =>
+    request<{
+      dataDirectory: string;
+      usersCount: number;
+      projectsCount: number;
+      presetsCount: number;
+      backupsCount: number;
+    }>('/api/storage/status'),
+
+  listProjects: () => request<{ projects: ProjectDocument[] }>('/api/projects'),
+  getProject: (id: string) => request<{ project: ProjectDocument }>(`/api/projects/${id}`),
+  createProject: (project: Partial<ProjectDocument>) =>
+    request<{ project: ProjectDocument }>('/api/projects', {
+      method: 'POST',
+      body: JSON.stringify(project),
+    }),
+  updateProject: (id: string, project: Partial<ProjectDocument>) =>
+    request<{ project: ProjectDocument }>(`/api/projects/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(project),
+    }),
+  duplicateProject: (id: string) =>
+    request<{ project: ProjectDocument }>(`/api/projects/${id}/duplicate`, {
+      method: 'POST',
+    }),
+  deleteProject: (id: string) =>
+    request<{ ok: boolean }>(`/api/projects/${id}`, { method: 'DELETE' }),
+
+  listPresets: () => request<{ presets: MotionPresetItem[] }>('/api/presets'),
+  createPreset: (preset: Omit<MotionPresetItem, 'id' | 'ownerId' | 'createdAt'>) =>
+    request<{ preset: MotionPresetItem }>('/api/presets', {
+      method: 'POST',
+      body: JSON.stringify(preset),
+    }),
+  deletePreset: (id: string) =>
+    request<{ ok: boolean }>(`/api/presets/${id}`, { method: 'DELETE' }),
+};
