@@ -772,3 +772,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
           onAddLayer={handleAddLayer}
           onUpdateLayer={handleUpdateLayer}
           onDeleteLayer={handleDeleteLayer}
+          onDuplicateLayer={handleDuplicateLayer}
+          onMoveLayer={handleMoveLayer}
+          onApplyPreset={handleApplyPreset}
+        />
+
+        {/* Central composition stage */}
+        <main
+          id="main-content"
+          ref={stageRef}
+          onWheel={(e) => {
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              setZoom((z) =>
+                Math.max(0.2, Math.min(2, Number((z - Math.sign(e.deltaY) * 0.08).toFixed(2))))
+              );
+            }
+          }}
+          className="flex-1 min-h-[320px] bg-[#131209] relative overflow-hidden flex items-center justify-center p-6"
+        >
+          <div
+            className="rounded-lg border border-[#313131] overflow-hidden shadow-2xl canvas-checker"
+            style={{
+              width: `${Math.round(project.width * zoom)}px`,
+              height: `${Math.round(project.height * zoom)}px`,
+              transform: `translate(${pan.x}px, ${pan.y}px)`,
+            }}
+          >
+            <canvas
+              ref={canvasRef}
+              width={project.width}
+              height={project.height}
+              onPointerDown={handleCanvasPointerDown}
+              aria-label="Composition editing canvas"
+              className="w-full h-full block cursor-move touch-none"
+            />
+          </div>
+
+          <p className="absolute bottom-3 left-4 caption-5 text-[#969188] font-mono-num pointer-events-none">
+            {project.width}x{project.height} · {project.fps} fps
+          </p>
+        </main>
+
+        <InspectorPanel
+          project={project}
+          selectedLayer={selectedLayer}
+          currentTime={currentTime}
+          onUpdateProject={(patch) => commitChange((p) => ({ ...p, ...patch }))}
+          onUpdateLayer={handleUpdateLayer}
+          onAddKeyframeAtPlayhead={handleAddKeyframeAtPlayhead}
+          onSaveAsPreset={handleSaveAsPreset}
+        />
+      </div>
+
+      {/* Bottom timeline editor */}
+      <TimelinePanel
+        project={project}
+        currentTime={currentTime}
+        isPlaying={isPlaying}
+        selectedLayerId={selectedLayerId}
+        onSeek={(t) => {
+          setIsPlaying(false);
+          setCurrentTime(t);
+        }}
+        onTogglePlay={() => setIsPlaying((v) => !v)}
+        onRestart={() => {
+          setCurrentTime(0);
+          setIsPlaying(true);
+        }}
+        onToggleLoop={() => commitChange((p) => ({ ...p, loop: !p.loop }))}
+        onSelectLayer={setSelectedLayerId}
+        onUpdateLayer={handleUpdateLayer}
+        onUpdateKeyframe={handleUpdateKeyframe}
+        onDeleteKeyframe={handleDeleteKeyframe}
+      />
+
+      {exportOpen && (
+        <ExportModal
+          project={project}
+          currentTime={currentTime}
+          onClose={() => setExportOpen(false)}
+          onToast={onToast}
+        />
+      )}
+    </div>
+  );
+}
