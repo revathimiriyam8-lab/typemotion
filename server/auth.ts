@@ -58,3 +58,64 @@ export function revokeSession(token: string | null): void {
 
 export function revokeAllUserSessions(userId: string): void {
   const sessions = readSessions().filter((s) => s.userId !== userId);
+  writeSessions(sessions);
+}
+
+export function parseCookieHeader(header: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = decodeURIComponent(part.slice(idx + 1).trim());
+    out[key] = val;
+  }
+  return out;
+}
+
+export function extractSessionToken(req: Request): string | null {
+  const auth = req.headers.authorization;
+  if (auth && auth.startsWith('Bearer ')) {
+    const bearer = auth.slice(7).trim();
+    if (bearer) return bearer;
+  }
+  const cookies = parseCookieHeader(req.headers.cookie);
+  return cookies[SESSION_COOKIE_NAME] || null;
+}
+
+export function setSessionCookie(req: Request, res: Response, token: string): void {
+  const isHttps =
+    req.secure ||
+    String(req.headers['x-forwarded-proto'] || '').includes('https');
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+  ];
+  if (isHttps) {
+    parts.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+export function clearSessionCookie(req: Request, res: Response): void {
+  const isHttps =
+    req.secure ||
+    String(req.headers['x-forwarded-proto'] || '').includes('https');
+  const parts = [
+    `${SESSION_COOKIE_NAME}=`,
+    'Path=/',
+    'HttpOnly',
+    'Max-Age=0',
+  ];
+  if (isHttps) {
+    parts.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    parts.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
