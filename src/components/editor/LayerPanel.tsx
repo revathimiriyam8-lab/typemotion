@@ -140,3 +140,74 @@ export function LayerPanel({
                                 if (draftName.trim()) {
                                   onUpdateLayer(layer.id, { name: draftName.trim() });
                                 }
+                                setEditingId(null);
+                              } else if (e.key === 'Escape') {
+                                setEditingId(null);
+                              }
+                            }}
+                            className="w-full px-1.5 py-0.5 rounded bg-[#181818] border border-[#D9E86C] text-[#F5F0E8] caption-3 focus:outline-none"
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            onDoubleClick={(e) => {
+                              e.stopPropagation();
+                              setEditingId(layer.id);
+                              setDraftName(layer.name);
+                            }}
+                            className="text-left w-full truncate caption-3 text-[#F5F0E8] cursor-pointer"
+                            title="Double click to rename"
+                          >
+                            {layer.name}
+                          </button>
+                        )}
+                        <p className="caption-5 text-[#969188] truncate mt-0.5 font-mono-num">
+                          {layer.preset} · {layer.startTime.toFixed(1)}s to {layer.endTime.toFixed(1)}s
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          aria-label={layer.visible ? 'Hide layer' : 'Show layer'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUpdateLayer(layer.id, { visible: !layer.visible });
+                          }}
+                          className="p-1 rounded text-[#969188] hover:text-[#F5F0E8] cursor-pointer"
+                        >
+                          {layer.visible ? <Eye size={13} /> : <EyeSlash size={13} />}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={layer.locked ? 'Unlock layer' : 'Lock layer'}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUpdateLayer(layer.id, { locked: !layer.locked });
+                          }}
+                          className="p-1 rounded text-[#969188] hover:text-[#F5F0E8] cursor-pointer"
+                        >
+                          {layer.locked ? (
+                            <Lock size={13} className="text-[#F0A0C0]" />
+                          ) : (
+                            <LockOpen size={13} />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {isSelected && (
+                      <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#313131]">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={isTop}
+                            aria-label="Bring layer forward"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onMoveLayer(layer.id, 'up');
+                            }}
+                            className="p-1 rounded text-[#C8C3B9] hover:bg-[#313131] disabled:opacity-30 cursor-pointer"
+                          >
+                            <ArrowUp size={13} />
+                          </button>
