@@ -247,3 +247,86 @@ export function DashboardPage({
     }
   };
 
+  const handleImportJSON = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as Partial<ProjectDocument>;
+      if (!parsed || !Array.isArray(parsed.layers)) {
+        throw new Error('File does not contain valid TypeMotion layer data.');
+      }
+      const { project } = await api.createProject({
+        title: parsed.title || file.name.replace(/\.json$/i, ''),
+        description: parsed.description || 'Imported project',
+        category: parsed.category || 'poster',
+        width: parsed.width || 1280,
+        height: parsed.height || 720,
+        fps: parsed.fps || 30,
+        duration: parsed.duration || 4.5,
+        loop: parsed.loop ?? true,
+        backgroundColor: parsed.backgroundColor || '#171717',
+        gridVisible: Boolean(parsed.gridVisible),
+        safeAreaVisible: Boolean(parsed.safeAreaVisible),
+        layers: parsed.layers,
+      });
+      setProjects((prev) => [project, ...prev]);
+      onToast('success', `Imported ${project.title}.`);
+      onOpenProject(project.id);
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Import failed. Check the JSON format.');
+    }
+  };
+
+  const handleDeletePreset = async (id: string) => {
+    try {
+      await api.deletePreset(id);
+      setPresets((prev) => prev.filter((p) => p.id !== id));
+      onToast('success', 'Custom preset deleted.');
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Could not delete preset.');
+    }
+  };
+
+  const handleSaveProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    if (profileName.trim().length < 2) {
+      onToast('error', 'Name must be at least 2 characters.');
+      return;
+    }
+    try {
+      await updateProfile({ name: profileName.trim() });
+      onToast('success', 'Profile name updated.');
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Could not save profile.');
+    }
+  };
+
+  const handleChangePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword || newPassword.length < 8) {
+      onToast('error', 'Enter your current password and a new password of at least 8 characters.');
+      return;
+    }
+    try {
+      await api.changePassword({ currentPassword, newPassword });
+      setCurrentPassword('');
+      setNewPassword('');
+      onToast('success', 'Password updated and session refreshed.');
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Could not change password.');
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    onNavigate('/');
+  };
+
+  const navItems: { id: DashTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'projects', label: 'Projects', icon: <FolderOpen size={18} /> },
+    { id: 'templates', label: 'Templates', icon: <Sparkle size={18} /> },
+    { id: 'presets', label: 'Presets', icon: <SlidersHorizontal size={18} /> },
+    { id: 'settings', label: 'Settings', icon: <Gear size={18} /> },
+  ];
