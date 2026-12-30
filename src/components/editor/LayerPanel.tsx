@@ -69,3 +69,74 @@ export function LayerPanel({
         >
           <SlidersHorizontal size={14} />
           Presets
+        </button>
+      </div>
+
+      {tab === 'layers' ? (
+        <div className="flex-1 flex flex-col min-h-0">
+          {/* Quick add text elements */}
+          <div className="p-3 border-b border-[#313131]">
+            <p className="caption-5 text-[#969188] mb-2">Add text element</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(
+                [
+                  { id: 'headline', label: 'Headline' },
+                  { id: 'subtitle', label: 'Subtitle' },
+                  { id: 'word', label: 'Accent word' },
+                  { id: 'caption', label: 'Caption' },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onAddLayer(item.id)}
+                  className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-[#313131] bg-[#181818] hover:border-[#D9E86C] text-[#F5F0E8] caption-4 motion-color cursor-pointer"
+                >
+                  <Plus size={12} className="text-[#D9E86C] shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Layer stack */}
+          <div className="flex-1 overflow-y-auto studio-scroll p-2 space-y-1">
+            {displayLayers.length === 0 ? (
+              <p className="caption-5 text-[#969188] text-center py-8 px-3">
+                No text layers yet. Add a headline above to begin.
+              </p>
+            ) : (
+              displayLayers.map((layer, dispIdx) => {
+                const isSelected = layer.id === selectedLayerId;
+                const isTop = dispIdx === 0;
+                const isBottom = dispIdx === displayLayers.length - 1;
+
+                return (
+                  <div
+                    key={layer.id}
+                    onClick={() => onSelectLayer(layer.id)}
+                    className={`group rounded-xl border p-2.5 motion-color cursor-pointer ${
+                      isSelected
+                        ? 'border-[#D9E86C] bg-[#272727]'
+                        : 'border-[#313131] bg-[#181818] hover:border-[#575757]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        {editingId === layer.id ? (
+                          <input
+                            autoFocus
+                            value={draftName}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) => setDraftName(e.target.value)}
+                            onBlur={() => {
+                              if (draftName.trim()) {
+                                onUpdateLayer(layer.id, { name: draftName.trim() });
+                              }
+                              setEditingId(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                if (draftName.trim()) {
+                                  onUpdateLayer(layer.id, { name: draftName.trim() });
+                                }
