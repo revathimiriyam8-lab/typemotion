@@ -119,3 +119,64 @@ export function clearSessionCookie(req: Request, res: Response): void {
   }
   res.setHeader('Set-Cookie', parts.join('; '));
 }
+
+export function verifyMutationOrigin(req: Request, res: Response, next: NextFunction): void {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    next();
+    return;
+  }
+  if (req.headers.authorization?.startsWith('Bearer ')) {
+    next();
+    return;
+  }
+  if (req.headers['x-requested-with'] === 'TypeMotion') {
+    next();
+    return;
+  }
+  const origin = req.headers.origin;
+  if (!origin) {
+    next();
+    return;
+  }
+  try {
+    const originHost = new URL(origin).host;
+    const expectedHost = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+    if (originHost === expectedHost) {
+      next();
+      return;
+    }
+  } catch {
+    // Reject malformed origin
+  }
+  res.status(403).json({ error: 'Cross origin request blocked.' });
+}
+
+export interface AuthedRequest extends Request {
+  user?: StoredUser;
+  sessionToken?: string;
+}
+
+export function getAuthenticatedUser(req: Request): { user: StoredUser; token: string } | null {
+  const token = extractSessionToken(req);
+  if (!token) return null;
+  const tokenHash = hashToken(token);
+  const now = Date.now();
+  const session = readSessions().find(
+    (s) => s.tokenHash === tokenHash && new Date(s.expiresAt).getTime() > now
+  );
+  if (!session) return null;
+  const user = readUsers().find((u) => u.id === session.userId);
+  if (!user) return null;
+  return { user, token };
+}
+
+export function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
+  const found = getAuthenticatedUser(req);
+  if (!found) {
+    res.status(401).json({ error: 'Sign in required to access this workspace.' });
+    return;
+  }
+  req.user = found.user;
+  req.sessionToken = found.token;
+  next();
+}
