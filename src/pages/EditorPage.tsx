@@ -428,3 +428,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
     }
     handleUpdateLayer(layerId, {
       keyframes: { ...layer.keyframes, [prop]: updated },
+    });
+    onToast('info', `Keyframe added for ${prop} at ${t.toFixed(2)}s.`);
+  };
+
+  const handleUpdateKeyframe = (
+    layerId: string,
+    prop: KeyframeProperty,
+    kfId: string,
+    patch: Partial<Keyframe>
+  ) => {
+    commitChange((p) => ({
+      ...p,
+      layers: p.layers.map((l) => {
+        if (l.id !== layerId) return l;
+        const list = (l.keyframes?.[prop] || []).map((k) =>
+          k.id === kfId ? { ...k, ...patch } : k
+        );
+        return { ...l, keyframes: { ...l.keyframes, [prop]: list } };
+      }),
+    }));
+  };
+
+  const handleDeleteKeyframe = (layerId: string, prop: KeyframeProperty, kfId: string) => {
+    commitChange((p) => ({
+      ...p,
+      layers: p.layers.map((l) => {
+        if (l.id !== layerId) return l;
+        const list = (l.keyframes?.[prop] || []).filter((k) => k.id !== kfId);
+        return { ...l, keyframes: { ...l.keyframes, [prop]: list } };
+      }),
+    }));
+  };
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleManualSave();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        if (isTyping) return;
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+        return;
+      }
+      if (isTyping) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setIsPlaying((v) => !v);
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedLayerId && projectRef.current) {
+        const layer = projectRef.current.layers.find((l) => l.id === selectedLayerId);
+        if (layer && !layer.locked) {
+          e.preventDefault();
+          handleDeleteLayer(selectedLayerId);
+        }
+      } else if (selectedLayerId && projectRef.current && e.key.startsWith('Arrow')) {
+        const layer = projectRef.current.layers.find((l) => l.id === selectedLayerId);
+        if (layer && !layer.locked) {
+          e.preventDefault();
+          const step = e.shiftKey ? 10 : 2;
+          const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+          const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+          handleUpdateLayer(selectedLayerId, { x: layer.x + dx, y: layer.y + dy });
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleManualSave, handleUndo, handleRedo, selectedLayerId, handleDeleteLayer, handleUpdateLayer]);
+
+  // Direct drag & hit-testing on composition canvas
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!project || !canvasRef.current) return;
+    if (e.altKey || e.button === 1) {
