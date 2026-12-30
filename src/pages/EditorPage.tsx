@@ -256,3 +256,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
           ? makeLayer({
               id,
               name: 'Subtitle',
+              text: 'Supporting line that frames the main message',
+              x: cx,
+              y: cy + 80,
+              width: Math.round(project.width * 0.65),
+              fontFamily: 'Manrope',
+              fontSize: Math.max(22, Math.round(baseSize * 0.04)),
+              fontWeight: 500,
+              color: '#C8C3B9',
+              preset: 'slide-up',
+              startTime: Math.min(0.4, project.duration * 0.2),
+              endTime: project.duration,
+            })
+          : kind === 'word'
+            ? makeLayer({
+                id,
+                name: 'Accent word',
+                text: 'KINETIC',
+                x: cx,
+                y: cy,
+                width: Math.round(project.width * 0.7),
+                fontFamily: 'Oswald',
+                fontSize: Math.round(baseSize * 0.16),
+                fontWeight: 700,
+                color: '#171717',
+                backgroundColor: '#D9E86C',
+                backgroundPadding: 16,
+                preset: 'scale-pop',
+                startTime: 0,
+                endTime: project.duration,
+              })
+            : makeLayer({
+                id,
+                name: 'Caption',
+                text: 'ISSUE 01 · MOTION STUDY',
+                x: cx,
+                y: Math.round(project.height * 0.18),
+                width: Math.round(project.width * 0.6),
+                fontFamily: 'Geist Mono',
+                fontSize: Math.max(18, Math.round(baseSize * 0.028)),
+                fontWeight: 500,
+                letterSpacing: 0.14,
+                color: '#F0A0C0',
+                preset: 'typewriter',
+                enterDuration: 1.0,
+                startTime: 0,
+                endTime: project.duration,
+              });
+
+    commitChange((p) => ({ ...p, layers: [...p.layers, layer] }));
+    setSelectedLayerId(id);
+  };
+
+  const handleUpdateLayer = useCallback(
+    (id: string, patch: Partial<TextLayer>) => {
+      commitChange((p) => ({
+        ...p,
+        layers: p.layers.map((l) => (l.id === id ? { ...l, ...patch } : l)),
+      }));
+    },
+    [commitChange]
+  );
+
+  const handleDeleteLayer = useCallback(
+    (id: string) => {
+      commitChange((p) => ({
+        ...p,
+        layers: p.layers.filter((l) => l.id !== id),
+      }));
+      setSelectedLayerId((cur) => (cur === id ? null : cur));
+    },
+    [commitChange]
+  );
+
+  const handleDuplicateLayer = (id: string) => {
+    if (!project) return;
+    const src = project.layers.find((l) => l.id === id);
+    if (!src) return;
+    const copy: TextLayer = {
+      ...src,
+      id: `lyr_${Date.now()}`,
+      name: `${src.name} Copy`,
+      x: src.x + 28,
+      y: src.y + 28,
+    };
+    commitChange((p) => ({ ...p, layers: [...p.layers, copy] }));
+    setSelectedLayerId(copy.id);
