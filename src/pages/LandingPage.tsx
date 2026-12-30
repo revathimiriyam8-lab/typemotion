@@ -83,3 +83,89 @@ export function LandingPage({ isAuthenticated, onNavigate, onOpenTemplate }: Lan
   const [heroTime, setHeroTime] = useState(0);
 
   const heroProject = useMemo<ProjectDocument>(() => {
+    return {
+      ...HERO_SHOWCASE_PROJECT,
+      layers: HERO_SHOWCASE_PROJECT.layers.map((layer) =>
+        layer.id === 'hero-l2'
+          ? {
+              ...layer,
+              preset: heroPreset,
+              enterDuration: heroPreset === 'wave' ? 0.45 : heroPreset === 'blur-in' ? 1.1 : 0.85,
+              clipReveal: heroPreset === 'reveal-wipe' ? 'bottom' : 'none',
+            }
+          : layer
+      ),
+    };
+  }, [heroPreset]);
+
+  const specimenDocs = useMemo<ProjectDocument[]>(() => {
+    return TEMPLATE_PROJECTS.slice(0, 4).map((tpl) => ({
+      ...tpl,
+      ownerId: 'system',
+      createdAt: '',
+      updatedAt: '',
+    }));
+  }, []);
+
+  const primaryAction = () => {
+    onNavigate(isAuthenticated ? '/dashboard' : '/auth?mode=register');
+  };
+
+  return (
+    <div className="min-h-screen bg-[#181818] text-[#F5F0E8]">
+      <LandingNav isAuthenticated={isAuthenticated} onNavigate={onNavigate} />
+
+      <main id="main-content">
+        {/* Hero */}
+        <section className="pt-32 pb-20 px-4 sm:px-8">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="max-w-[680px]">
+              <h1 className="heading-1 hero-heading-gradient">
+                Make words move
+                <br />
+                with editorial precision
+              </h1>
+              <p className="body-3 text-[#C8C3B9] mt-6 max-w-[600px]">
+                A motion typography studio built for posters, title cards, quotes, and looping graphics. Edit every layer on a live canvas, shape curves on the timeline, and export real files from your browser.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={primaryAction}
+                  className="button-md btn-press inline-flex items-center gap-2 bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] px-4 py-2 rounded-lg motion-color cursor-pointer"
+                >
+                  {isAuthenticated ? 'Open studio' : 'Start creating'}
+                  <ArrowRight size={18} weight="bold" />
+                </button>
+                <span className="caption-2 text-[#969188]">
+                  Free local workspace · PNG, SVG, GIF, and WebM exports
+                </span>
+              </div>
+            </div>
+
+            {/* Interactive live kinetic stage */}
+            <div className="mt-12 rounded-2xl border border-[#313131] bg-[#1F1F1F] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#313131]">
+                <div className="flex items-center gap-3">
+                  <span className="title-4 text-[#F5F0E8]">Live motion stage</span>
+                  <span className="caption-4 text-[#969188] font-mono-num">
+                    {heroTime.toFixed(2)}s / {heroProject.duration.toFixed(1)}s
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Preview motion preset">
+                  {HERO_PRESET_SWITCHES.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={heroPreset === item.id}
+                      onClick={() => setHeroPreset(item.id)}
+                      className={`button-xsm px-3 py-1.5 rounded-lg motion-color cursor-pointer whitespace-nowrap shrink-0 ${
+                        heroPreset === item.id
+                          ? 'bg-[#F5F0E8] text-[#171717]'
+                          : 'text-[#C8C3B9] hover:text-[#F5F0E8] hover:bg-[#272727]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
