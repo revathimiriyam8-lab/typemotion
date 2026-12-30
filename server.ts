@@ -226,3 +226,79 @@ app.post('/api/auth/register', (req: Request, res: Response) => {
   const users = readUsers();
   if (users.some((u) => u.email === email)) {
     res.status(409).json({ error: 'An account with this email already exists.' });
+    return;
+  }
+  const { hash, salt } = hashPassword(parsed.data.password);
+  const newUser = {
+    id: `usr_${crypto.randomUUID()}`,
+    name: parsed.data.name,
+    email,
+    passwordHash: hash,
+    salt,
+    role: 'creator',
+    settings: {
+      theme: 'dark' as const,
+      autoSave: true,
+      defaultFps: 30,
+      defaultAspect: '16:9',
+      snapToGrid: true,
+    },
+    createdAt: new Date().toISOString(),
+  };
+
+  users.push(newUser);
+  writeUsers(users);
+
+  const projects = readProjects();
+  const starters = createStarterProjectsForUser(newUser.id);
+  writeProjects([...starters, ...projects]);
+
+  const token = createSession(newUser.id);
+  setSessionCookie(req, res, token);
+
+  res.status(201).json({ user: toPublicUser(newUser) });
+});
+
+app.post('/api/auth/login', (req: Request, res: Response) => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid login details.' });
+    return;
+  }
+  const email = parsed.data.email.toLowerCase();
+  const user = readUsers().find((u) => u.email === email);
+  if (!user || !verifyPassword(parsed.data.password, user.passwordHash, user.salt)) {
+    res.status(401).json({ error: 'Email or password did not match.' });
+    return;
+  }
+  const token = createSession(user.id);
+  setSessionCookie(req, res, token);
+  res.json({ user: toPublicUser(user) });
+});
+
+app.post('/api/auth/logout', (req: AuthedRequest, res: Response) => {
+  const found = getAuthenticatedUser(req);
+  if (found) {
+    revokeSession(found.token);
+  }
+  clearSessionCookie(req, res);
+  res.json({ ok: true });
+});
+
+app.patch('/api/auth/profile', requireAuth, (req: AuthedRequest, res: Response) => {
+  const schema = z.object({
+    name: z.string().trim().min(2).max(80).optional(),
+    settings: settingsSchema.optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid profile update.' });
+    return;
+  }
+  const users = readUsers();
+  const idx = users.findIndex((u) => u.id === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Account not found.' });
+    return;
+  }
+  if (parsed.data.name) {
