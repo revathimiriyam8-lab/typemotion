@@ -150,3 +150,79 @@ const textLayerSchema = z.object({
 });
 
 const projectInputSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  description: z.string().max(400).default(''),
+  category: z.enum(['poster', 'quote', 'title', 'social', 'sequence']).default('poster'),
+  width: z.number().int().min(200).max(3840).default(1280),
+  height: z.number().int().min(200).max(3840).default(720),
+  fps: z.number().int().min(12).max(60).default(30),
+  duration: z.number().finite().min(0.5).max(60).default(4.5),
+  loop: z.boolean().default(true),
+  backgroundColor: z.string().max(40).default('#171717'),
+  gridVisible: z.boolean().default(false),
+  safeAreaVisible: z.boolean().default(false),
+  starred: z.boolean().optional(),
+  layers: z.array(textLayerSchema).max(60),
+});
+
+const presetInputSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  description: z.string().max(240).default(''),
+  category: z.enum(['entrance', 'kinetic', 'emphasis', 'editorial']).default('kinetic'),
+  preset: textLayerSchema.shape.preset,
+  enterDuration: z.number().finite().min(0.05).max(20),
+  exitPreset: textLayerSchema.shape.exitPreset,
+  exitDuration: z.number().finite().min(0.05).max(20),
+  easing: textLayerSchema.shape.easing,
+  stagger: z.number().finite().min(0).max(1),
+  waveAmplitude: z.number().finite().min(0).max(160),
+  waveFrequency: z.number().finite().min(0.1).max(10),
+  clipReveal: textLayerSchema.shape.clipReveal.optional(),
+  keyframes: z.record(z.string(), z.array(keyframeSchema)).optional(),
+});
+
+app.use('/api', verifyMutationOrigin);
+
+function createStarterProjectsForUser(userId: string): ProjectDocument[] {
+  const now = new Date().toISOString();
+  return TEMPLATE_PROJECTS.slice(0, 3).map((tpl, idx) => ({
+    ...tpl,
+    id: `proj_${crypto.randomUUID()}`,
+    ownerId: userId,
+    starred: idx === 0,
+    layers: tpl.layers.map((layer) => ({
+      ...layer,
+      id: `lyr_${crypto.randomUUID()}`,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  }));
+}
+
+app.get('/api/templates', (_req, res) => {
+  res.json({ templates: TEMPLATE_PROJECTS });
+});
+
+app.get('/api/storage/status', requireAuth, (_req, res) => {
+  res.json(getStorageSummary());
+});
+
+app.get('/api/auth/me', (req: Request, res: Response) => {
+  const found = getAuthenticatedUser(req);
+  if (!found) {
+    res.json({ user: null });
+    return;
+  }
+  res.json({ user: toPublicUser(found.user) });
+});
+
+app.post('/api/auth/register', (req: Request, res: Response) => {
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid registration details.' });
+    return;
+  }
+  const email = parsed.data.email.toLowerCase();
+  const users = readUsers();
+  if (users.some((u) => u.email === email)) {
+    res.status(409).json({ error: 'An account with this email already exists.' });
