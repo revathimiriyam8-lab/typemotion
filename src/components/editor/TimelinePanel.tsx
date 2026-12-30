@@ -328,3 +328,86 @@ export function TimelinePanel({
               const isSelected = layer.id === selectedLayerId;
               const isExpanded = Boolean(expandedLayerIds[layer.id]);
 
+              return (
+                <div key={layer.id}>
+                  <div className="h-9 border-b border-[#313131] relative">
+                    <div
+                      onPointerDown={(e) => {
+                        onSelectLayer(layer.id);
+                        startBarDrag(e, layer, 'move');
+                      }}
+                      className={`absolute top-1.5 bottom-1.5 rounded-md border flex items-center justify-between px-2 cursor-grab active:cursor-grabbing ${
+                        isSelected
+                          ? 'bg-[#D9E86C]/25 border-[#D9E86C] text-[#F5F0E8]'
+                          : 'bg-[#7771E8]/25 border-[#7771E8] text-[#F5F0E8]'
+                      }`}
+                      style={{ left: `${startPct}%`, width: `${widthPct}%` }}
+                    >
+                      <div
+                        onPointerDown={(e) => startBarDrag(e, layer, 'start')}
+                        className="absolute left-0 top-0 bottom-0 w-2 cursor-col-resize"
+                      />
+                      <span className="caption-5 truncate px-1">{layer.preset}</span>
+                      <div
+                        onPointerDown={(e) => startBarDrag(e, layer, 'end')}
+                        className="absolute right-0 top-0 bottom-0 w-2 cursor-col-resize"
+                      />
+                    </div>
+                  </div>
+
+                  {isExpanded &&
+                    KEYFRAME_PROPERTIES.map((prop) => {
+                      const list = layer.keyframes?.[prop.key];
+                      if (!list || list.length === 0) return null;
+                      return (
+                        <div
+                          key={prop.key}
+                          className="h-7 border-b border-[#313131] relative bg-[#131209]"
+                        >
+                          {list.map((kf) => {
+                            const leftPct = Math.max(0, Math.min(100, (kf.time / duration) * 100));
+                            const isKfSel =
+                              selectedKf?.layerId === layer.id &&
+                              selectedKf.prop === prop.key &&
+                              selectedKf.kfId === kf.id;
+                            return (
+                              <button
+                                key={kf.id}
+                                type="button"
+                                aria-label={`${prop.label} keyframe at ${kf.time.toFixed(2)}s`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedKf({ layerId: layer.id, prop: prop.key, kfId: kf.id });
+                                  onSeek(kf.time);
+                                }}
+                                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer"
+                                style={{ left: `${leftPct}%` }}
+                              >
+                                <Diamond
+                                  size={12}
+                                  weight="fill"
+                                  className={isKfSel ? 'text-[#D9E86C]' : 'text-[#F0A0C0]'}
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                </div>
+              );
+            })}
+
+            {/* Playhead vertical cursor */}
+            <div
+              className="pointer-events-none absolute top-0 bottom-0 w-[2px] bg-[#D9E86C] z-30"
+              style={{ left: `${(currentTime / duration) * 100}%` }}
+            >
+              <div className="w-2.5 h-2.5 -ml-[4px] bg-[#D9E86C] rotate-45 -mt-1" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
