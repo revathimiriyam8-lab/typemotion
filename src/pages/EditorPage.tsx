@@ -170,3 +170,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
 
   // Playback loop
   useEffect(() => {
+    if (!isPlaying || !project) return;
+    let rafId = 0;
+    let lastTs = performance.now();
+    const duration = Math.max(0.5, project.duration);
+
+    const tick = (now: number) => {
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      setCurrentTime((prev) => {
+        const next = prev + dt;
+        if (next >= duration) {
+          if (project.loop) return next % duration;
+          setIsPlaying(false);
+          return duration;
+        }
+        return next;
+      });
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying, project?.duration, project?.loop]);
+
+  // Draw canvas frame whenever state changes
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !project) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    renderCompositionToCanvas(ctx, project, currentTime, {
+      showGuides: true,
+      selectedLayerId: isPlaying ? null : selectedLayerId,
+    });
+  }, [project, currentTime, selectedLayerId, isPlaying]);
+
+  // Re-draw when fonts finish loading
+  useEffect(() => {
+    if (!project || typeof document === 'undefined' || !document.fonts) return;
+    document.fonts.ready.then(() => {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (ctx && projectRef.current) {
+        renderCompositionToCanvas(ctx, projectRef.current, currentTime, {
+          showGuides: true,
+          selectedLayerId: isPlaying ? null : selectedLayerId,
+        });
+      }
+    });
+  }, [project?.layers.length]);
+
+  // Cleanup save timer
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    };
+  }, []);
+
+  // Layer actions
+  const handleAddLayer = (kind: 'headline' | 'subtitle' | 'caption' | 'word') => {
+    if (!project) return;
+    const cx = Math.round(project.width / 2);
+    const cy = Math.round(project.height / 2);
+    const id = `lyr_${Date.now()}`;
+    const baseSize = Math.min(project.width, project.height);
+    const layer =
+      kind === 'headline'
+        ? makeLayer({
+            id,
+            name: 'Headline',
+            text: 'NEW HEADLINE',
+            x: cx,
+            y: cy - 30,
+            width: Math.round(project.width * 0.8),
+            fontFamily: 'Syne',
+            fontSize: Math.round(baseSize * 0.13),
+            fontWeight: 700,
+            color: '#F5F0E8',
+            preset: 'split-rise',
+            startTime: 0,
+            endTime: project.duration,
+          })
+        : kind === 'subtitle'
+          ? makeLayer({
+              id,
+              name: 'Subtitle',
