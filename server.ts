@@ -454,3 +454,80 @@ app.delete('/api/projects/:id', requireAuth, (req: AuthedRequest, res: Response)
     res.status(404).json({ error: 'Project not found.' });
     return;
   }
+  writeProjects(filtered);
+  res.json({ ok: true });
+});
+
+app.get('/api/presets', requireAuth, (req: AuthedRequest, res: Response) => {
+  const all = readPresets();
+  const visible = all.filter((p) => p.ownerId === 'system' || p.ownerId === req.user!.id);
+  res.json({ presets: visible.length > 0 ? visible : SYSTEM_PRESETS });
+});
+
+app.post('/api/presets', requireAuth, (req: AuthedRequest, res: Response) => {
+  const parsed = presetInputSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid preset details.' });
+    return;
+  }
+  const preset: MotionPresetItem = {
+    id: `preset_${crypto.randomUUID()}`,
+    ownerId: req.user!.id,
+    ...parsed.data,
+    keyframes: parsed.data.keyframes as MotionPresetItem['keyframes'],
+    createdAt: new Date().toISOString(),
+  };
+  const all = readPresets();
+  all.push(preset);
+  writePresets(all);
+  res.status(201).json({ preset });
+});
+
+app.delete('/api/presets/:id', requireAuth, (req: AuthedRequest, res: Response) => {
+  const all = readPresets();
+  const target = all.find((p) => p.id === req.params.id);
+  if (!target || target.ownerId !== req.user!.id) {
+    res.status(404).json({ error: 'Custom preset not found.' });
+    return;
+  }
+  writePresets(all.filter((p) => p.id !== req.params.id));
+  res.json({ ok: true });
+});
+
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'Endpoint not found.' });
+});
+
+const PORT = Number(process.env.PORT || 3000);
+const isProd = process.env.NODE_ENV === 'production';
+
+async function start(): Promise<void> {
+  if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      const indexFile = path.resolve(distDir, 'index.html');
+      if (fs.existsSync(indexFile)) {
+        res.sendFile(indexFile);
+      } else {
+        res.status(404).send('Build missing. Run npm run build.');
+      }
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`TypeMotion server listening on port ${PORT}`);
+  });
+}
+
+start().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
