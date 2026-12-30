@@ -514,3 +514,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!project || !canvasRef.current) return;
     if (e.altKey || e.button === 1) {
+      // Pan viewport
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origPan = { ...pan };
+      const onMove = (mv: PointerEvent) => {
+        setPan({ x: origPan.x + (mv.clientX - startX), y: origPan.y + (mv.clientY - startY) });
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      return;
+    }
+
+    const rect = canvasRef.current.getBoundingClientRect();
+    const scaleX = project.width / rect.width;
+    const scaleY = project.height / rect.height;
+    const clickX = (e.clientX - rect.left) * scaleX;
+    const clickY = (e.clientY - rect.top) * scaleY;
+
+    // Pick topmost visible layer near click point
+    let hitLayer: TextLayer | null = null;
+    for (let i = project.layers.length - 1; i >= 0; i--) {
+      const layer = project.layers[i];
+      const st = evaluateLayer(layer, currentTime);
+      if (!st.visible) continue;
+      const estW = Math.min(layer.width, Math.max(120, layer.text.length * layer.fontSize * 0.45));
+      const estH = Math.max(60, layer.text.split('\n').length * layer.fontSize * layer.lineHeight);
+      if (
+        Math.abs(clickX - st.x) <= estW * 0.6 &&
+        Math.abs(clickY - st.y) <= estH * 0.7
+      ) {
+        hitLayer = layer;
+        break;
+      }
+    }
+
+    if (!hitLayer) {
+      setSelectedLayerId(null);
+      return;
+    }
+
+    setSelectedLayerId(hitLayer.id);
+    if (hitLayer.locked) return;
+
+    const layerId = hitLayer.id;
+    const origX = hitLayer.x;
+    const origY = hitLayer.y;
+    const startClientX = e.clientX;
+    const startClientY = e.clientY;
+    const snapEnabled = user?.settings?.snapToGrid !== false;
+
+    const onMove = (mv: PointerEvent) => {
+      let nextX = origX + (mv.clientX - startClientX) * scaleX;
+      let nextY = origY + (mv.clientY - startClientY) * scaleY;
+      if (snapEnabled) {
+        if (Math.abs(nextX - project.width / 2) < 16) nextX = project.width / 2;
+        if (Math.abs(nextY - project.height / 2) < 16) nextY = project.height / 2;
+      }
+      setProject((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          layers: prev.layers.map((l) =>
+            l.id === layerId ? { ...l, x: Math.round(nextX), y: Math.round(nextY) } : l
+          ),
+        };
+      });
+      setSaveState('dirty');
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      if (projectRef.current && user?.settings?.autoSave !== false) {
+        if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = window.setTimeout(() => {
+          if (projectRef.current) persistProject(projectRef.current);
+        }, 700);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
