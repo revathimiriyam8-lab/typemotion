@@ -662,3 +662,86 @@ export function DashboardPage({
                         )}
                       </div>
                     </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {tab === 'templates' && (
+            <div>
+              <p className="body-6 text-[#C8C3B9] mb-6">
+                Hover any starter composition to preview its timing. Click Use template to open an editable copy.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {TEMPLATE_PROJECTS.map((tpl) => {
+                  const previewDoc: ProjectDocument = {
+                    ...tpl,
+                    ownerId: 'system',
+                    createdAt: '',
+                    updatedAt: '',
+                  };
+                  return (
+                    <article
+                      key={tpl.id}
+                      className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-3 flex flex-col gap-3"
+                    >
+                      <div className="rounded-xl overflow-hidden bg-[#131209] aspect-[4/3]">
+                        <CompositionPreview
+                          project={previewDoc}
+                          autoPlay={false}
+                          playOnHover={true}
+                          staticTime={1.6}
+                        />
+                      </div>
+                      <div className="px-1">
+                        <h2 className="title-3 text-[#F5F0E8]">{tpl.title}</h2>
+                        <p className="caption-2 text-[#969188] mt-1">{tpl.description}</p>
+                      </div>
+                      <div className="mt-auto pt-3 border-t border-[#313131] flex items-center justify-between px-1">
+                        <span className="caption-5 text-[#969188] font-mono-num">
+                          {tpl.width}x{tpl.height} · {tpl.duration}s
+                        </span>
+                        <button
+                          type="button"
+                          disabled={creating}
+                          onClick={() => handleUseTemplate(tpl.id)}
+                          className="button-xsm px-3 py-1.5 rounded-lg bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] cursor-pointer"
+                        >
+                          Use template
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {tab === 'presets' && (
+            <div>
+              <p className="body-6 text-[#C8C3B9] mb-6">
+                Built in and custom motion presets. Save any configured layer inside the studio editor to add your own recipes here.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {presets.map((preset) => (
+                  <article
+                    key={preset.id}
+                    className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-3 flex flex-col gap-3"
+                  >
+                    <div className="rounded-xl overflow-hidden bg-[#131209] aspect-video">
+                      <CompositionPreview
+                        project={presetPreviewDoc(preset)}
+                        autoPlay={true}
+                      />
+                    </div>
+                    <div className="px-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="title-4 text-[#F5F0E8]">{preset.name}</h2>
+                        {preset.ownerId !== 'system' && (
+                          <button
+                            type="button"
+                            aria-label={`Delete preset ${preset.name}`}
+                            onClick={() => handleDeletePreset(preset.id)}
+                            className="text-[#969188] hover:text-[#F27C7C] cursor-pointer"
+                          >
