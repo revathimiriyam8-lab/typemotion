@@ -220,3 +220,77 @@ export function ExportModal({ project, currentTime, onClose, onToast }: ExportMo
               </div>
               <p className="caption-5 text-[#969188]">
                 Encoded locally in your browser using gifenc.
+              </p>
+            </>
+          )}
+
+          {format === 'webm' && (
+            <>
+              <div className="flex items-center justify-between">
+                <span>Recording frame rate</span>
+                <select
+                  value={webmFps}
+                  onChange={(e) => setWebmFps(Number(e.target.value))}
+                  className="px-2 py-1 rounded-lg border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8]"
+                >
+                  <option value={24}>24 fps</option>
+                  <option value={30}>30 fps</option>
+                  <option value={60}>60 fps</option>
+                </select>
+              </div>
+              <p className="caption-5 text-[#969188]">
+                Records {project.duration.toFixed(1)}s in real time via MediaRecorder.
+              </p>
+            </>
+          )}
+
+          {format === 'json' && (
+            <p className="caption-2 text-[#C8C3B9]">
+              Saves all layers, typography settings, animation presets, and keyframes so you can back up or reimport this composition later.
+            </p>
+          )}
+        </div>
+
+        {busy && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between caption-5 text-[#C8C3B9] mb-1">
+              <span>{statusLabel}</span>
+              <span className="font-mono-num">{Math.round(progress * 100)}%</span>
+            </div>
+            <div className="h-2 rounded-full bg-[#313131] overflow-hidden">
+              <div
+                className="h-full bg-[#D9E86C] transition-all duration-150"
+                style={{ width: `${Math.round(progress * 100)}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 flex items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (busy) {
+                abortRef.current?.abort();
+              } else {
+                onClose();
+              }
+            }}
+            className="button-sm px-4 py-2 rounded-lg border border-[#313131] text-[#C8C3B9] hover:text-[#F5F0E8] hover:bg-[#272727] cursor-pointer"
+          >
+            {busy ? 'Cancel export' : 'Close'}
+          </button>
+          <button
+            type="button"
+            disabled={busy || (format === 'webm' && !webmSupported)}
+            onClick={handleExport}
+            className="button-sm btn-press inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] disabled:opacity-50 cursor-pointer"
+          >
+            <DownloadSimple size={16} weight="bold" />
+            {busy ? 'Exporting...' : `Download ${format.toUpperCase()}`}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
