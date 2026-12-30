@@ -342,3 +342,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
     };
     commitChange((p) => ({ ...p, layers: [...p.layers, copy] }));
     setSelectedLayerId(copy.id);
+  };
+
+  const handleMoveLayer = (id: string, dir: 'up' | 'down') => {
+    commitChange((p) => {
+      const idx = p.layers.findIndex((l) => l.id === id);
+      if (idx === -1) return p;
+      const target = dir === 'up' ? idx + 1 : idx - 1;
+      if (target < 0 || target >= p.layers.length) return p;
+      const next = [...p.layers];
+      const [item] = next.splice(idx, 1);
+      next.splice(target, 0, item);
+      return { ...p, layers: next };
+    });
+  };
+
+  const handleApplyPreset = (preset: MotionPresetItem) => {
+    if (!selectedLayerId) return;
+    handleUpdateLayer(selectedLayerId, {
+      preset: preset.preset,
+      enterDuration: preset.enterDuration,
+      exitPreset: preset.exitPreset,
+      exitDuration: preset.exitDuration,
+      easing: preset.easing,
+      stagger: preset.stagger,
+      waveAmplitude: preset.waveAmplitude,
+      waveFrequency: preset.waveFrequency,
+      clipReveal: preset.clipReveal || 'none',
+      keyframes: preset.keyframes || {},
+    });
+    setCurrentTime(0);
+    setIsPlaying(true);
+    onToast('success', `Applied preset ${preset.name}.`);
+  };
+
+  const handleSaveAsPreset = async (name: string) => {
+    if (!project || !selectedLayerId) return;
+    const layer = project.layers.find((l) => l.id === selectedLayerId);
+    if (!layer) return;
+    try {
+      const { preset } = await api.createPreset({
+        name,
+        description: `Saved from ${layer.name} in ${project.title}`,
+        category: 'kinetic',
+        preset: layer.preset,
+        enterDuration: layer.enterDuration,
+        exitPreset: layer.exitPreset,
+        exitDuration: layer.exitDuration,
+        easing: layer.easing,
+        stagger: layer.stagger,
+        waveAmplitude: layer.waveAmplitude,
+        waveFrequency: layer.waveFrequency,
+        clipReveal: layer.clipReveal,
+        keyframes: layer.keyframes,
+      });
+      setPresets((prev) => [...prev, preset]);
+      onToast('success', `Saved preset ${preset.name}.`);
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Could not save preset.');
+    }
+  };
+
+  // Keyframe editing
+  const handleAddKeyframeAtPlayhead = (layerId: string, prop: KeyframeProperty) => {
+    if (!project) return;
+    const layer = project.layers.find((l) => l.id === layerId);
+    if (!layer) return;
+    const t = Number(currentTime.toFixed(2));
+    const currentValue = getLayerPropertyValue(layer, prop);
+    const existing = layer.keyframes?.[prop] || [];
+    const nearIdx = existing.findIndex((k) => Math.abs(k.time - t) < 0.08);
+    let updated: Keyframe[];
+    if (nearIdx >= 0) {
+      updated = existing.map((k, i) => (i === nearIdx ? { ...k, value: currentValue } : k));
+    } else {
+      updated = [
+        ...existing,
+        {
+          id: `kf_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          time: t,
+          value: currentValue,
+          easing: layer.easing || 'easeOutExpo',
+        },
+      ].sort((a, b) => a.time - b.time);
+    }
+    handleUpdateLayer(layerId, {
+      keyframes: { ...layer.keyframes, [prop]: updated },
