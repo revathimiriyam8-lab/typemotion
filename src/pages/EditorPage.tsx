@@ -600,3 +600,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#181818] text-[#F5F0E8] flex items-center justify-center">
+        <p className="body-5 text-[#C8C3B9]">Loading TypeMotion studio...</p>
+      </div>
+    );
+  }
+
+  if (loadError || !project) {
+    return (
+      <div className="min-h-screen bg-[#181818] text-[#F5F0E8] flex flex-col items-center justify-center gap-4 px-4">
+        <p className="heading-5 text-[#F5F0E8]">{loadError || 'Project not found'}</p>
+        <button
+          type="button"
+          onClick={onBack}
+          className="button-sm px-4 py-2 rounded-lg bg-[#D9E86C] text-[#171717] cursor-pointer"
+        >
+          Back to dashboard
+        </button>
+      </div>
+    );
+  }
+
+  const selectedLayer = project.layers.find((l) => l.id === selectedLayerId) || null;
+
+  return (
+    <div className="h-screen overflow-hidden bg-[#181818] text-[#F5F0E8] flex flex-col">
+      {/* Top toolbar */}
+      <header className="h-14 shrink-0 border-b border-[#313131] bg-[#1F1F1F] px-3 sm:px-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back to dashboard"
+            className="w-9 h-9 rounded-lg border border-[#313131] bg-[#181818] hover:bg-[#272727] text-[#F5F0E8] flex items-center justify-center shrink-0 cursor-pointer"
+          >
+            <ArrowLeft size={16} />
+          </button>
+          <input
+            type="text"
+            aria-label="Project title"
+            value={project.title}
+            onChange={(e) => commitChange((p) => ({ ...p, title: e.target.value }))}
+            className="title-4 text-[#F5F0E8] bg-transparent border border-transparent hover:border-[#313131] focus:border-[#D9E86C] focus:bg-[#181818] rounded-lg px-2 py-1 min-w-0 w-40 sm:w-56 focus:outline-none truncate"
+          />
+          <span className="hidden md:inline caption-5 text-[#969188] whitespace-nowrap">
+            {saveState === 'saving'
+              ? 'Saving...'
+              : saveState === 'dirty'
+                ? 'Unsaved edits'
+                : 'Saved locally'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            disabled={past.length === 0}
+            onClick={handleUndo}
+            aria-label="Undo"
+            className="w-8 h-8 rounded-lg border border-[#313131] bg-[#181818] hover:bg-[#272727] disabled:opacity-35 text-[#F5F0E8] flex items-center justify-center cursor-pointer"
+          >
+            <ArrowCounterClockwise size={15} />
+          </button>
+          <button
+            type="button"
+            disabled={future.length === 0}
+            onClick={handleRedo}
+            aria-label="Redo"
+            className="w-8 h-8 rounded-lg border border-[#313131] bg-[#181818] hover:bg-[#272727] disabled:opacity-35 text-[#F5F0E8] flex items-center justify-center cursor-pointer"
+          >
+            <ArrowClockwise size={15} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => commitChange((p) => ({ ...p, gridVisible: !p.gridVisible }))}
+            aria-label="Toggle canvas grid"
+            className={`hidden sm:flex w-8 h-8 rounded-lg border items-center justify-center cursor-pointer ${
+              project.gridVisible
+                ? 'border-[#D9E86C] bg-[#272727] text-[#D9E86C]'
+                : 'border-[#313131] bg-[#181818] text-[#969188]'
+            }`}
+          >
