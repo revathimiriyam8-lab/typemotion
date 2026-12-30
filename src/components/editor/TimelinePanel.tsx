@@ -163,3 +163,85 @@ export function TimelinePanel({
                 ? 'border-[#D9E86C] bg-[#272727] text-[#D9E86C]'
                 : 'border-[#313131] bg-[#1F1F1F] text-[#969188]'
             }`}
+          >
+            <Repeat size={15} />
+          </button>
+          <span className="font-mono-num caption-2 text-[#F5F0E8] ml-2">
+            {formatTimecode(currentTime)}{' '}
+            <span className="text-[#969188]">/ {formatTimecode(duration)}</span>
+          </span>
+        </div>
+
+        {/* Selected keyframe editor inline */}
+        {activeKfData ? (
+          <div className="flex items-center gap-2 caption-4">
+            <Diamond size={12} weight="fill" className="text-[#F0A0C0]" />
+            <span className="text-[#F5F0E8] font-mono-num">{activeKfData.prop}</span>
+            <input
+              type="number"
+              step={0.05}
+              value={activeKfData.kf.value}
+              aria-label="Keyframe value"
+              onChange={(e) =>
+                onUpdateKeyframe(activeKfData.layer.id, activeKfData.prop, activeKfData.kf.id, {
+                  value: Number(e.target.value),
+                })
+              }
+              className="w-20 px-2 py-1 rounded border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8] font-mono-num"
+            />
+            <select
+              value={activeKfData.kf.easing}
+              aria-label="Keyframe easing"
+              onChange={(e) =>
+                onUpdateKeyframe(activeKfData.layer.id, activeKfData.prop, activeKfData.kf.id, {
+                  easing: e.target.value as EasingType,
+                })
+              }
+              className="px-2 py-1 rounded border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8]"
+            >
+              <option value="easeOutExpo">Expo out</option>
+              <option value="easeOutCubic">Cubic out</option>
+              <option value="easeInOutCubic">Cubic in out</option>
+              <option value="easeOutBack">Back</option>
+              <option value="spring">Spring</option>
+              <option value="linear">Linear</option>
+            </select>
+            <button
+              type="button"
+              aria-label="Delete selected keyframe"
+              onClick={() => {
+                onDeleteKeyframe(activeKfData.layer.id, activeKfData.prop, activeKfData.kf.id);
+                setSelectedKf(null);
+              }}
+              className="p-1 text-[#969188] hover:text-[#F27C7C] cursor-pointer"
+            >
+              <Trash size={14} />
+            </button>
+          </div>
+        ) : (
+          <span className="caption-5 text-[#969188] hidden sm:inline">
+            Space to play · Drag clip edges to trim · Click diamond markers to edit curves
+          </span>
+        )}
+      </div>
+
+      {/* Tracks grid */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {/* Track labels */}
+        <div className="w-[180px] shrink-0 border-r border-[#313131] bg-[#1F1F1F] overflow-y-auto studio-scroll">
+          <div className="h-7 border-b border-[#313131] px-3 flex items-center caption-5 text-[#969188]">
+            Track layers
+          </div>
+          {project.layers.map((layer) => {
+            const hasKfs = Object.values(layer.keyframes || {}).some(
+              (arr) => arr && arr.length > 0
+            );
+            const isExpanded = Boolean(expandedLayerIds[layer.id]);
+            return (
+              <div key={layer.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelectLayer(layer.id)}
+                  className={`w-full h-9 px-2 flex items-center gap-1.5 border-b border-[#313131] text-left cursor-pointer ${
+                    layer.id === selectedLayerId ? 'bg-[#272727] text-[#D9E86C]' : 'text-[#C8C3B9]'
+                  }`}
