@@ -496,3 +496,86 @@ export function DashboardPage({
             </button>
           </nav>
         )}
+
+        <main id="main-content" className="flex-1 p-4 sm:p-8 max-w-[1280px] w-full mx-auto">
+          {tab === 'projects' && (
+            <div>
+              {/* Filter bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#1F1F1F] border border-[#313131]">
+                  {CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategory(cat.id)}
+                      className={`button-xsm px-3 py-1.5 rounded-lg motion-color cursor-pointer ${
+                        category === cat.id
+                          ? 'bg-[#F5F0E8] text-[#171717]'
+                          : 'text-[#C8C3B9] hover:text-[#F5F0E8]'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative w-full sm:w-64">
+                  <MagnifyingGlass
+                    size={16}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#969188]"
+                  />
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search projects"
+                    aria-label="Search projects"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8] placeholder:text-[#6B665D] body-6 focus:border-[#D9E86C] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {loading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-3 animate-pulse"
+                    >
+                      <div className="aspect-video rounded-xl bg-[#272727]" />
+                      <div className="h-4 w-2/3 bg-[#272727] rounded mt-4" />
+                      <div className="h-3 w-1/2 bg-[#272727] rounded mt-2" />
+                    </div>
+                  ))}
+                </div>
+              ) : filteredProjects.length === 0 ? (
+                <div className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-12 text-center">
+                  <p className="heading-5 text-[#F5F0E8]">No compositions found</p>
+                  <p className="body-6 text-[#C8C3B9] mt-2">
+                    {projects.length === 0
+                      ? 'Create a fresh canvas or pick a starter template to animate your first headline.'
+                      : 'Try clearing your search or switching category filters.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleCreateBlank()}
+                    className="button-sm mt-6 px-4 py-2 rounded-lg bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] cursor-pointer"
+                  >
+                    Create first project
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredProjects.map((proj) => (
+                    <article
+                      key={proj.id}
+                      className="rounded-2xl border border-[#313131] bg-[#1F1F1F] hover:border-[#575757] p-3 motion-color flex flex-col gap-3"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenProject(proj.id)}
+                        className="rounded-xl overflow-hidden bg-[#131209] aspect-video w-full cursor-pointer text-left"
+                      >
+                        <CompositionPreview
+                          project={proj}
+                          autoPlay={false}
