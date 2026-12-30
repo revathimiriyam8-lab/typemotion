@@ -745,3 +745,86 @@ export function DashboardPage({
                             onClick={() => handleDeletePreset(preset.id)}
                             className="text-[#969188] hover:text-[#F27C7C] cursor-pointer"
                           >
+                            <Trash size={14} />
+                          </button>
+                        )}
+                      </div>
+                      <p className="caption-5 text-[#969188] mt-1">{preset.description}</p>
+                      <p className="caption-5 text-[#C8C3B9] mt-2 font-mono-num">
+                        {preset.category} · {preset.easing} · {preset.enterDuration}s
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'settings' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <form
+                onSubmit={handleSaveProfile}
+                className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-6 flex flex-col gap-4"
+              >
+                <h2 className="heading-6 text-[#F5F0E8]">Profile</h2>
+                <div>
+                  <label htmlFor="set-name" className="caption-1 text-[#C8C3B9] block mb-1">
+                    Display name
+                  </label>
+                  <input
+                    id="set-name"
+                    type="text"
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] body-6"
+                  />
+                </div>
+                <div>
+                  <span className="caption-1 text-[#C8C3B9] block mb-1">Email address</span>
+                  <p className="px-3 py-2 rounded-lg border border-[#313131] bg-[#181818]/60 text-[#969188] body-6">
+                    {user?.email}
+                  </p>
+                </div>
+                <button
+                  type="submit"
+                  className="button-sm self-start px-4 py-2 rounded-lg bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] cursor-pointer"
+                >
+                  Save profile
+                </button>
+              </form>
+
+              <form
+                onSubmit={handleChangePassword}
+                className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-6 flex flex-col gap-4"
+              >
+                <h2 className="heading-6 text-[#F5F0E8]">Password</h2>
+                <div>
+                  <label htmlFor="set-cur-pw" className="caption-1 text-[#C8C3B9] block mb-1">
+                    Current password
+                  </label>
+                  <input
+                    id="set-cur-pw"
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] body-6"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="set-new-pw" className="caption-1 text-[#C8C3B9] block mb-1">
+                    New password
+                  </label>
+                  <input
+                    id="set-new-pw"
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Minimum 8 characters"
+                    className="w-full px-3 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] body-6"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="button-sm self-start px-4 py-2 rounded-lg border border-[#3E3E3E] bg-[#272727] text-[#F5F0E8] hover:bg-[#313131] cursor-pointer"
+                >
+                  Update password
