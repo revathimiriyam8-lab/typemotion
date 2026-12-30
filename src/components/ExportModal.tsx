@@ -72,3 +72,77 @@ export function ExportModal({ project, currentTime, onClose, onToast }: ExportMo
         onToast('success', 'WebM video downloaded.');
       } else if (format === 'json') {
         exportProjectToJSON(project);
+        onToast('success', 'Project JSON downloaded.');
+      }
+      onClose();
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Export failed.');
+    } finally {
+      setBusy(false);
+      setProgress(0);
+      setStatusLabel('');
+      abortRef.current = null;
+    }
+  };
+
+  const formatOptions: { id: ExportFormat; label: string; desc: string; icon: React.ReactNode }[] = [
+    { id: 'png', label: 'PNG', desc: 'Current frame still', icon: <Image size={18} /> },
+    { id: 'svg', label: 'SVG', desc: 'Vector markup', icon: <FileCode size={18} /> },
+    { id: 'gif', label: 'GIF', desc: 'Looping animation', icon: <DownloadSimple size={18} /> },
+    { id: 'webm', label: 'WebM', desc: webmSupported ? 'Recorded video' : 'Browser unsupported', icon: <FilmStrip size={18} /> },
+    { id: 'json', label: 'JSON', desc: 'Editable project file', icon: <FileText size={18} /> },
+  ];
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-modal-title"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[#000000]/75 backdrop-blur-sm p-4"
+    >
+      <div className="w-full max-w-[540px] rounded-2xl border border-[#313131] bg-[#1F1F1F] p-6">
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#313131]">
+          <div>
+            <h2 id="export-modal-title" className="heading-6 text-[#F5F0E8]">
+              Export studio
+            </h2>
+            <p className="caption-5 text-[#969188] font-mono-num mt-0.5">
+              {project.title} · {project.width}x{project.height} · {project.duration}s
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+            aria-label="Close export modal"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#969188] hover:text-[#F5F0E8] hover:bg-[#272727] cursor-pointer"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4">
+          {formatOptions.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              disabled={busy || (opt.id === 'webm' && !webmSupported)}
+              onClick={() => setFormat(opt.id)}
+              className={`flex flex-col items-center gap-1 p-3 rounded-xl border text-center motion-color cursor-pointer disabled:opacity-40 ${
+                format === opt.id
+                  ? 'border-[#D9E86C] bg-[#272727] text-[#D9E86C]'
+                  : 'border-[#313131] bg-[#181818] text-[#C8C3B9] hover:text-[#F5F0E8]'
+              }`}
+            >
+              {opt.icon}
+              <span className="caption-3">{opt.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-5 rounded-xl border border-[#313131] bg-[#181818] p-4 space-y-3 body-6 text-[#C8C3B9]">
+          {format === 'png' && (
+            <>
+              <div className="flex items-center justify-between">
+                <span>Resolution multiplier</span>
+                <select
