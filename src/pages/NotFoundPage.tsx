@@ -9,3 +9,15 @@ export function NotFoundPage({ onNavigate }: { onNavigate: (path: string) => voi
         <p className="body-6 text-[#C8C3B9] mt-3">
           The page you opened may have been moved or removed. Return to the main canvas to keep working.
         </p>
+        <button
+          type="button"
+          onClick={() => onNavigate('/')}
+          className="button-md btn-press mt-8 inline-flex items-center gap-2 bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] px-4 py-2 rounded-lg motion-color cursor-pointer"
+        >
+          <ArrowLeft size={16} weight="bold" />
+          Back to home
+        </button>
+      </main>
+    </div>
+  );
+}
