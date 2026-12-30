@@ -124,3 +124,67 @@ export function AuthPage({ initialMode, onSuccess, onNavigate }: AuthPageProps) 
                 autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === 'register' ? 'At least 8 characters' : 'Enter password'}
+                className="w-full px-3 py-2.5 rounded-lg border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8] placeholder:text-[#6B665D] body-6 focus:border-[#D9E86C] focus:outline-none"
+              />
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 px-3 py-2.5 rounded-lg border border-[#F27C7C] bg-[#272727] text-[#F27C7C] caption-2"
+              >
+                <WarningCircle size={16} className="shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="button-md btn-press mt-2 w-full py-2.5 px-4 rounded-lg bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] disabled:opacity-60 motion-color cursor-pointer"
+            >
+              {submitting
+                ? 'Working...'
+                : mode === 'register'
+                  ? 'Create account'
+                  : 'Sign in'}
+            </button>
+          </form>
+
+          <div className="mt-6 pt-6 border-t border-[#313131] flex items-center justify-between caption-2 text-[#C8C3B9]">
+            <span>
+              {mode === 'register' ? 'Already have an account?' : 'Need a workspace account?'}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setMode(mode === 'register' ? 'login' : 'register');
+              }}
+              className="text-[#D9E86C] hover:underline font-semibold cursor-pointer"
+            >
+              {mode === 'register' ? 'Sign in' : 'Create account'}
+            </button>
+          </div>
+        </div>
+
+        <p className="caption-5 text-[#969188]">
+          Passwords are salted and hashed locally. Sessions use HTTP only cookies.
+        </p>
+      </main>
+
+      {/* Live motion artwork column */}
+      <aside className="hidden lg:flex lg:col-span-7 items-center justify-center bg-[#131209] p-12 border-l border-[#313131]">
+        <div className="w-full max-w-[760px]">
+          <div className="rounded-2xl border border-[#313131] overflow-hidden aspect-video bg-[#131209]">
+            <CompositionPreview project={HERO_SHOWCASE_PROJECT} autoPlay={true} />
+          </div>
+          <p className="caption-2 text-[#969188] mt-4">
+            Live rendering preview powered by the same motion engine inside the studio editor.
+          </p>
+        </div>
+      </aside>
+    </div>
+  );
+}
