@@ -237,3 +237,83 @@ The sizes come from the type scale above, so a style never introduces an off sca
 In code, define each style once as a reusable class or token with the same name in kebab case (`heading-1`, `body-4`, `button-md`, `caption-2`) and apply that, instead of repeating size and weight utilities on every element.
 
 ## B2. Spacing
+
+Only these values. Nothing between them, nothing outside them.
+
+| Token | Value |
+|---|---|
+| Spacing-0 | 0 |
+| Spacing-25 | 2px |
+| Spacing-50 | 4px |
+| Spacing-75 | 8px |
+| Spacing-100 | 12px |
+| Spacing-200 | 16px |
+| Spacing-300 | 24px |
+| Spacing-400 | 32px |
+| Spacing-500 | 40px |
+| Spacing-600 | 48px |
+| Spacing-700 | 64px |
+| Spacing-800 | 80px |
+| Spacing-900 | 96px |
+
+**Main buttons:** 8px vertical padding, 12px horizontal padding.
+
+## B3. Corner radius
+
+Only use Tailwind's radius values.
+
+**Nested radius formula.** When a shape sits inside another shape and the gap between them is **less than 32px**:
+
+```
+inner radius = outer radius − gap
+```
+
+Apply this only when the result is **greater than 2**. Below that, leave the inner shape square or unchanged.
+
+Example: an outer card at `rounded-2xl` (16px) with 8px of internal padding gives an inner element an 8px radius (`rounded-lg`).
+
+## B4. Borders and backgrounds
+
+- **Never apply a border to only one side of a card.** Borders go all the way around or not at all.
+- **Never use gradients in backgrounds.** Backgrounds are flat.
+
+### Dark mode background colors
+
+Use only these:
+
+`#000000` · `#181818` · `#1F1F1F` · `#272727` · `#313131` · `#131209`
+
+## B5. Hero section
+
+### Heading color
+
+- **Dark theme:** left to right gradient on the heading text, `#FFFFFF` → `#9B9B9B`.
+- **Light theme:** left to right gradient on the heading text, `#000000` → `#666666`.
+
+This is the one place gradients are used, and only on text, never on the background.
+
+### Layout
+
+- Heading and subheading both get a **max width of 680px**.
+- Read the heading copy and insert line breaks at **meaningful** points.
+- Never break a line in a way that cuts a phrase awkwardly or makes the sentence harder to read. Break where the thought breaks.
+
+## B6. Icons
+
+**Use:** Phosphor, Solar, or Iconamoon.
+
+**Never use:** Material Icons, Material Symbols.
+
+## B7. Motion
+
+Motion should feel weighted and decelerate into place. Never ship a browser default curve (`ease`, `linear`, `ease-in-out`).
+
+**Base curve:** `ease-[cubic-bezier(0.22,1,0.36,1)]` with `duration-500` for layout and position changes. Color and opacity shifts on hover may use `duration-300`, never shorter than 200ms.
+
+Animate only `transform` and `opacity`. Never animate `top`, `left`, `width`, or `height`.
+
+Respect `prefers-reduced-motion`: replace movement with a plain opacity change.
+
+### Navigation
+
+**Resting state.** A compact bar that floats off the top edge rather than sitting flush against it, centered and sized to its content. It uses a translucent surface over a background blur so page content stays faintly visible behind it. Spacing comes from B2, radius from B3.
