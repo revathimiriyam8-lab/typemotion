@@ -413,3 +413,86 @@ export function DashboardPage({
             <p className="caption-5 text-[#969188] truncate">{user?.email}</p>
           </div>
           <button
+            type="button"
+            onClick={handleLogout}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg body-6 text-[#C8C3B9] hover:text-[#F5F0E8] hover:bg-[#272727] motion-color cursor-pointer"
+          >
+            <SignOut size={16} />
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top bar */}
+        <header className="flex items-center justify-between gap-4 px-4 sm:px-8 py-4 border-b border-[#313131] bg-[#181818]">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenu((v) => !v)}
+              aria-label="Toggle workspace navigation"
+              className="md:hidden w-10 h-10 rounded-lg border border-[#313131] flex items-center justify-center text-[#F5F0E8] cursor-pointer"
+            >
+              {mobileMenu ? <X size={18} /> : <List size={18} />}
+            </button>
+            <h1 className="heading-5 text-[#F5F0E8] truncate capitalize">{tab}</h1>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportJSON}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="hidden sm:inline-flex items-center gap-2 button-sm px-3 py-2 rounded-lg border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8] hover:bg-[#272727] motion-color cursor-pointer whitespace-nowrap"
+            >
+              <UploadSimple size={16} />
+              Import JSON
+            </button>
+            <button
+              type="button"
+              disabled={creating}
+              onClick={() => handleCreateBlank()}
+              className="inline-flex items-center gap-2 button-sm btn-press px-3 py-2 rounded-lg bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] motion-color cursor-pointer whitespace-nowrap disabled:opacity-60"
+            >
+              <Plus size={16} weight="bold" />
+              New composition
+            </button>
+          </div>
+        </header>
+
+        {/* Mobile nav drawer */}
+        {mobileMenu && (
+          <nav className="md:hidden border-b border-[#313131] bg-[#1F1F1F] p-4 flex flex-col gap-1">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setTab(item.id);
+                  setMobileMenu(false);
+                }}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg body-5 cursor-pointer ${
+                  tab === item.id ? 'bg-[#272727] text-[#D9E86C]' : 'text-[#C8C3B9]'
+                }`}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg body-5 text-[#F27C7C] cursor-pointer mt-2 border-t border-[#313131] pt-3"
+            >
+              <SignOut size={16} />
+              Sign out
+            </button>
+          </nav>
+        )}
