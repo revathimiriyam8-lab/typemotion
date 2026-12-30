@@ -317,3 +317,83 @@ Respect `prefers-reduced-motion`: replace movement with a plain opacity change.
 ### Navigation
 
 **Resting state.** A compact bar that floats off the top edge rather than sitting flush against it, centered and sized to its content. It uses a translucent surface over a background blur so page content stays faintly visible behind it. Spacing comes from B2, radius from B3.
+
+**Menu toggle.** The open and close icon transforms between its two states instead of swapping instantly. Use an icon from B6 or draw the lines yourself; either way the change is animated with the base curve.
+
+**Mobile menu.** Opens as a full height panel, not a small dropdown. The panel background uses the theme's base surface at high opacity with a strong blur.
+
+**Link entrance.** Links inside the open menu arrive one after another in reading order, each moving up a short distance (Spacing-300, 24px) while fading in. Step each item 60ms after the previous one and cap the total sequence at 400ms so long menus never feel slow.
+
+### Scroll reveals
+
+Sections entering the viewport rise a short distance (Spacing-400, 32px) and fade from 0 to full opacity over 600 to 800ms on the base curve. Reveal each section once; do not replay on scroll back up.
+
+Trigger reveals with `IntersectionObserver` or Framer Motion's `whileInView`. Never attach work to an unthrottled `window.addEventListener('scroll')`, since it runs on every frame and drags down mobile performance.
+
+---
+
+## B8. Content realism
+
+Every piece of sample content should read like it came from a real product with real users.
+
+- **Write the copy.** No placeholder Latin, no "Your headline here". Draft real sentences in the product's voice.
+- **People.** Give testimonials and team members full, specific names that fit the product's audience and region. Never reuse one face for two people.
+- **Brands and logos.** Invent names that sound like they belong in the product's industry. A logistics tool's customers sound like logistics companies, not generic tech startups.
+- **Never invent facts.** On a real product's page, prices, guarantees, statistics, customer counts, testimonials, and logos must come from the user or a real source. When a fact is missing, use a clearly marked placeholder such as `{{price}}` or `{{testimonial}}` instead of making one up.
+- **Sample numbers.** In fictional demos and prototypes (where the invented names and brands above are fine), avoid suspiciously round figures. Pricing should look like real pricing, metrics should carry a decimal or an odd final digit, and dates across a list should vary.
+- **Banned filler words.** Do not write "revolutionize", "supercharge", "cutting edge", "effortless", "transform your workflow", "take it to the next level", "harness the power", or "world class". Say what the product does in plain terms instead.
+- **Sentence case** for headings and buttons.
+- **System messages.** Confirmations are calm and specific ("Invoice sent to Dana"). Errors say what failed and what to do next ("Upload failed. The file is over 20 MB."). No cute interjections, no exclamation marks.
+
+## B9. States
+
+Every interactive element ships with its full state set:
+
+- **Hover** — background shift, slight scale, or translate
+- **Active** — `scale(0.98)` or `translateY(1px)` for physical feedback
+- **Focus** — a visible focus ring. Accessibility requirement, not optional.
+- **Loading** — skeleton loaders shaped like the real layout, not circular spinners
+- **Empty** — a composed "getting started" view, never a blank panel
+- **Error** — inline and specific. Never `window.alert()`.
+
+No dead links. A button pointing at `#` is either linked or visually disabled. The current page must be indicated in the navigation.
+
+## B10. Ship requirements
+
+Things that get forgotten and make a page feel unfinished:
+
+- Privacy policy and terms links in the footer
+- A custom, branded 404
+- Client side form validation for email format and required fields
+- A skip to content link for keyboard users
+- Cookie consent where the jurisdiction requires it
+- A branded favicon
+- `<title>`, meta description, `og:image`, and social sharing tags
+- Alt text on every meaningful image
+- Semantic HTML: `<nav>`, `<main>`, `<article>`, `<aside>`, `<section>`
+- A way back from every page
+- A check at 390px wide: no horizontal overflow, buttons keep their text inside, and the primary action is visible in the first screen
+
+## B11. Tagline reveal section (mandatory)
+
+Every landing page includes one large type section stating the core benefit or tagline, separate from the hero. It sits further down the page as its own moment, not stacked directly under the hero.
+
+**Copy**
+- Minimum two lines of text.
+- A benefit statement or tagline, written in the voice of A5, not a generic section heading.
+
+**Typography**
+- Use Heading 3 to Heading 1 from the B1 text styles, depending on line count.
+- Max width capped like the hero, so lines break at meaningful points per B5.
+
+**Animation**
+- Text starts in a subtle, muted tone, roughly 25 to 35% opacity of the theme's base text color.
+- As the section scrolls into view, each word transitions individually from that muted tone to the full text color, in reading order.
+- Words activate one at a time as they cross a trigger line, not the entire block flipping at once. The transition uses the base curve from B7, never a linear fade.
+- Implement with `IntersectionObserver` per word, or a single scroll listener throttled through `requestAnimationFrame`. Never an unthrottled `window.addEventListener('scroll')`, per B7.
+- Under `prefers-reduced-motion`, show the final text at full color right away, with no word by word animation.
+
+---
+
+# Output format
+
