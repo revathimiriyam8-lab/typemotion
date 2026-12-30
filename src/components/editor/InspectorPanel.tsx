@@ -404,3 +404,84 @@ export function InspectorPanel({
                 <span className="caption-5 text-[#969188]">Highlight strip</span>
                 <div className="flex items-center gap-2">
                   <input
+                    type="color"
+                    value={
+                      selectedLayer.backgroundColor === 'transparent'
+                        ? '#D9E86C'
+                        : selectedLayer.backgroundColor
+                    }
+                    onChange={(e) => update({ backgroundColor: e.target.value })}
+                    aria-label="Highlight strip color"
+                    className="w-7 h-7 rounded border border-[#313131] bg-transparent cursor-pointer"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      update({
+                        backgroundColor:
+                          selectedLayer.backgroundColor === 'transparent' ? '#D9E86C' : 'transparent',
+                      })
+                    }
+                    className="caption-4 text-[#C8C3B9] hover:text-[#F5F0E8] cursor-pointer"
+                  >
+                    {selectedLayer.backgroundColor === 'transparent' ? 'Add' : 'Remove'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">Position and transform</p>
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="block">
+                  <span className="caption-5 text-[#969188] block mb-1">X</span>
+                  <input
+                    type="number"
+                    value={Math.round(selectedLayer.x)}
+                    onChange={(e) => update({ x: Number(e.target.value) || 0 })}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
+                  />
+                </label>
+                <label className="block">
+                  <span className="caption-5 text-[#969188] block mb-1">Y</span>
+                  <input
+                    type="number"
+                    value={Math.round(selectedLayer.y)}
+                    onChange={(e) => update({ y: Number(e.target.value) || 0 })}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
+                  />
+                </label>
+                <label className="block">
+                  <span className="caption-5 text-[#969188] block mb-1">Box width</span>
+                  <input
+                    type="number"
+                    min={80}
+                    max={3000}
+                    value={Math.round(selectedLayer.width)}
+                    onChange={(e) => update({ width: Math.max(80, Number(e.target.value) || 400) })}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
+                  />
+                </label>
+                <label className="block">
+                  <span className="caption-5 text-[#969188] block mb-1">Rotation</span>
+                  <input
+                    type="number"
+                    min={-360}
+                    max={360}
+                    value={Math.round(selectedLayer.rotation)}
+                    onChange={(e) => update({ rotation: Number(e.target.value) || 0 })}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
+                  />
+                </label>
+              </div>
+              <div>
+                <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                  <span>Opacity</span>
+                  <span className="font-mono-num">{Math.round(selectedLayer.opacity * 100)}%</span>
+                </div>
+                <input
+                  type="range"
+                  className="studio-range w-full"
+                  min={0}
+                  max={1}
+                  step={0.01}
