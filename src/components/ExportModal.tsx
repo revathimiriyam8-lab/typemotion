@@ -146,3 +146,77 @@ export function ExportModal({ project, currentTime, onClose, onToast }: ExportMo
               <div className="flex items-center justify-between">
                 <span>Resolution multiplier</span>
                 <select
+                  value={pngScale}
+                  onChange={(e) => setPngScale(Number(e.target.value))}
+                  className="px-2 py-1 rounded-lg border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8]"
+                >
+                  <option value={1}>1x ({project.width}x{project.height})</option>
+                  <option value={2}>2x ({project.width * 2}x{project.height * 2})</option>
+                </select>
+              </div>
+              <label className="flex items-center justify-between">
+                <span>Transparent background</span>
+                <input
+                  type="checkbox"
+                  checked={transparent}
+                  onChange={(e) => setTransparent(e.target.checked)}
+                  className="accent-[#D9E86C] w-4 h-4"
+                />
+              </label>
+              <p className="caption-5 text-[#969188]">
+                Exports playhead frame at {currentTime.toFixed(2)}s.
+              </p>
+            </>
+          )}
+
+          {format === 'svg' && (
+            <>
+              <label className="flex items-center justify-between">
+                <span>Include CSS keyframe animation</span>
+                <input
+                  type="checkbox"
+                  checked={svgAnimated}
+                  onChange={(e) => setSvgAnimated(e.target.checked)}
+                  className="accent-[#D9E86C] w-4 h-4"
+                />
+              </label>
+              <label className="flex items-center justify-between">
+                <span>Transparent background</span>
+                <input
+                  type="checkbox"
+                  checked={transparent}
+                  onChange={(e) => setTransparent(e.target.checked)}
+                  className="accent-[#D9E86C] w-4 h-4"
+                />
+              </label>
+            </>
+          )}
+
+          {format === 'gif' && (
+            <>
+              <div className="flex items-center justify-between">
+                <span>Frame rate</span>
+                <select
+                  value={gifFps}
+                  onChange={(e) => setGifFps(Number(e.target.value))}
+                  className="px-2 py-1 rounded-lg border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8]"
+                >
+                  <option value={12}>12 fps (smaller)</option>
+                  <option value={15}>15 fps (balanced)</option>
+                  <option value={20}>20 fps (smooth)</option>
+                </select>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Max width</span>
+                <select
+                  value={gifWidth}
+                  onChange={(e) => setGifWidth(Number(e.target.value))}
+                  className="px-2 py-1 rounded-lg border border-[#313131] bg-[#1F1F1F] text-[#F5F0E8]"
+                >
+                  <option value={480}>480 px</option>
+                  <option value={640}>640 px</option>
+                  <option value={800}>800 px</option>
+                </select>
+              </div>
+              <p className="caption-5 text-[#969188]">
+                Encoded locally in your browser using gifenc.
