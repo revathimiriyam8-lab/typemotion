@@ -378,3 +378,79 @@ app.post('/api/projects', requireAuth, (req: AuthedRequest, res: Response) => {
       ...layer,
       keyframes: layer.keyframes as ProjectDocument['layers'][number]['keyframes'],
     })),
+    createdAt: now,
+    updatedAt: now,
+  };
+  const projects = readProjects();
+  projects.unshift(project);
+  writeProjects(projects);
+  res.status(201).json({ project });
+});
+
+app.put('/api/projects/:id', requireAuth, (req: AuthedRequest, res: Response) => {
+  const parsed = projectInputSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid project data.' });
+    return;
+  }
+  const projects = readProjects();
+  const idx = projects.findIndex(
+    (p) => p.id === req.params.id && p.ownerId === req.user!.id
+  );
+  if (idx === -1) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  const updated: ProjectDocument = {
+    ...projects[idx],
+    ...parsed.data,
+    layers: parsed.data.layers.map((layer) => ({
+      ...layer,
+      keyframes: layer.keyframes as ProjectDocument['layers'][number]['keyframes'],
+    })),
+    id: projects[idx].id,
+    ownerId: projects[idx].ownerId,
+    createdAt: projects[idx].createdAt,
+    updatedAt: new Date().toISOString(),
+  };
+  projects[idx] = updated;
+  writeProjects(projects);
+  res.json({ project: updated });
+});
+
+app.post('/api/projects/:id/duplicate', requireAuth, (req: AuthedRequest, res: Response) => {
+  const projects = readProjects();
+  const source = projects.find(
+    (p) => p.id === req.params.id && p.ownerId === req.user!.id
+  );
+  if (!source) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  const now = new Date().toISOString();
+  const copy: ProjectDocument = {
+    ...source,
+    id: `proj_${crypto.randomUUID()}`,
+    title: `${source.title} Copy`,
+    starred: false,
+    layers: source.layers.map((l) => ({
+      ...l,
+      id: `lyr_${crypto.randomUUID()}`,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+  projects.unshift(copy);
+  writeProjects(projects);
+  res.status(201).json({ project: copy });
+});
+
+app.delete('/api/projects/:id', requireAuth, (req: AuthedRequest, res: Response) => {
+  const projects = readProjects();
+  const filtered = projects.filter(
+    (p) => !(p.id === req.params.id && p.ownerId === req.user!.id)
+  );
+  if (filtered.length === projects.length) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
