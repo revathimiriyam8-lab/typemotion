@@ -81,3 +81,86 @@ export function DashboardPage({
     setProfileName(user?.name || '');
   }, [user?.name]);
 
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setLoading(true);
+      try {
+        const [projRes, presetRes, storeRes] = await Promise.all([
+          api.listProjects(),
+          api.listPresets(),
+          api.getStorageStatus(),
+        ]);
+        if (!active) return;
+        setProjects(projRes.projects);
+        setPresets(presetRes.presets);
+        setStorageInfo(storeRes);
+      } catch (err) {
+        if (!active) return;
+        onToast('error', err instanceof Error ? err.message : 'Could not load workspace.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [onToast]);
+
+  const filteredProjects = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return projects.filter((p) => {
+      if (category !== 'all' && p.category !== category) return false;
+      if (q && !p.title.toLowerCase().includes(q) && !p.description.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [projects, search, category]);
+
+  const handleCreateBlank = async (aspectId?: string) => {
+    if (creating) return;
+    setCreating(true);
+    try {
+      const presetAspect =
+        CANVAS_ASPECT_PRESETS.find((a) => a.id === (aspectId || user?.settings?.defaultAspect)) ||
+        CANVAS_ASPECT_PRESETS[0];
+      const { project } = await api.createProject({
+        title: 'Untitled Composition',
+        description: 'New kinetic typography canvas',
+        category: presetAspect.height > presetAspect.width ? 'poster' : 'title',
+        width: presetAspect.width,
+        height: presetAspect.height,
+        fps: user?.settings?.defaultFps || 30,
+        duration: 4.5,
+        loop: true,
+        backgroundColor: '#171717',
+        gridVisible: false,
+        safeAreaVisible: false,
+        layers: [
+          makeLayer({
+            id: `lyr_${Date.now()}_1`,
+            name: 'Headline',
+            text: 'Words in Motion',
+            x: Math.round(presetAspect.width / 2),
+            y: Math.round(presetAspect.height * 0.46),
+            width: Math.round(presetAspect.width * 0.8),
+            fontSize: Math.round(Math.min(presetAspect.width, presetAspect.height) * 0.13),
+            fontFamily: 'Syne',
+            fontWeight: 700,
+            color: '#F5F0E8',
+            preset: 'split-rise',
+            startTime: 0.1,
+            endTime: 4.5,
+            enterDuration: 0.85,
+          }),
+          makeLayer({
+            id: `lyr_${Date.now()}_2`,
+            name: 'Subheading',
+            text: 'Double click to edit text or animate on the timeline',
+            x: Math.round(presetAspect.width / 2),
+            y: Math.round(presetAspect.height * 0.62),
+            width: Math.round(presetAspect.width * 0.68),
+            fontSize: Math.max(20, Math.round(Math.min(presetAspect.width, presetAspect.height) * 0.036)),
+            fontFamily: 'Manrope',
