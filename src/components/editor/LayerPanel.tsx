@@ -211,3 +211,75 @@ export function LayerPanel({
                           >
                             <ArrowUp size={13} />
                           </button>
+                          <button
+                            type="button"
+                            disabled={isBottom}
+                            aria-label="Send layer backward"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onMoveLayer(layer.id, 'down');
+                            }}
+                            className="p-1 rounded text-[#C8C3B9] hover:bg-[#313131] disabled:opacity-30 cursor-pointer"
+                          >
+                            <ArrowDown size={13} />
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            aria-label="Duplicate layer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDuplicateLayer(layer.id);
+                            }}
+                            className="p-1 rounded text-[#C8C3B9] hover:bg-[#313131] cursor-pointer"
+                          >
+                            <Copy size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Delete layer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteLayer(layer.id);
+                            }}
+                            className="p-1 rounded text-[#969188] hover:text-[#F27C7C] hover:bg-[#313131] cursor-pointer"
+                          >
+                            <Trash size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
+          <p className="caption-5 text-[#969188] mb-2">
+            {selectedLayerId
+              ? 'Click any preset to apply it to the active layer.'
+              : 'Select a text layer first to apply a motion preset.'}
+          </p>
+          {presets.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              disabled={!selectedLayerId}
+              onClick={() => onApplyPreset(preset)}
+              className="w-full text-left rounded-xl border border-[#313131] bg-[#181818] hover:border-[#D9E86C] disabled:opacity-45 p-3 motion-color cursor-pointer"
+            >
+              <p className="caption-3 text-[#F5F0E8]">{preset.name}</p>
+              <p className="caption-5 text-[#969188] mt-1">{preset.description}</p>
+              <p className="caption-5 text-[#D9E86C] font-mono-num mt-2">
+                {preset.preset} · {preset.easing} · {preset.enterDuration}s
+              </p>
+            </button>
+          ))}
+        </div>
+      )}
+    </aside>
+  );
+}
