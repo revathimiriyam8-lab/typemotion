@@ -255,3 +255,88 @@ export function LandingPage({ isAuthenticated, onNavigate, onOpenTemplate }: Lan
                 <p className="caption-2 text-[#969188]">Independent timing per layer</p>
               </article>
 
+              <article className="md:col-span-2 rounded-2xl border border-[#313131] bg-[#1F1F1F] p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <SlidersHorizontal size={28} className="text-[#7771E8] mb-4" />
+                  <h3 className="heading-5 text-[#F5F0E8]">Reusable motion presets</h3>
+                  <p className="body-6 text-[#C8C3B9] mt-3">
+                    Combine entrances, exits, staggered wave motion, typewriter cursors, and custom curves. Save your favorite timing recipes to your personal gallery.
+                  </p>
+                </div>
+                <p className="caption-2 text-[#969188]">Eight starter recipes included</p>
+              </article>
+
+              <article className="md:col-span-4 rounded-2xl border border-[#313131] bg-[#1F1F1F] p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <Diamond size={28} className="text-[#D9E86C] mb-4" />
+                  <h3 className="heading-5 text-[#F5F0E8]">Deterministic timeline and keyframe curves</h3>
+                  <p className="body-3 text-[#C8C3B9] mt-3">
+                    Trim start and end bars directly on the timeline, scrub frame by frame, and animate position, scale, rotation, opacity, tracking, blur, or skew with editable easing curves.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-6 pt-4 border-t border-[#313131] caption-2 text-[#969188]">
+                  <span>Undo and redo history</span>
+                  <span>Keyboard shortcuts</span>
+                  <span>Exact loop playback</span>
+                </div>
+              </article>
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* How it works */}
+        <section id="how-it-works" className="py-24 px-4 sm:px-8">
+          <RevealBlock className="mx-auto max-w-[1200px]">
+            <div className="max-w-[680px] mb-12">
+              <p className="caption-3 text-[#F0A0C0] mb-3">How it works</p>
+              <h2 className="heading-2 text-[#F5F0E8]">
+                Three steps from copy to final render
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                {
+                  step: '01',
+                  title: 'Compose the frame',
+                  body: 'Pick a canvas ratio like 16:9, 4:5, 1:1, or 9:16. Add text layers, set fonts and spacing, and arrange hierarchy directly on the stage.',
+                },
+                {
+                  step: '02',
+                  title: 'Choreograph the motion',
+                  body: 'Choose a preset such as split rise, curtain wipe, wave, or typewriter, then fine tune timing bars, easing curves, and individual keyframes.',
+                },
+                {
+                  step: '03',
+                  title: 'Export real deliverables',
+                  body: 'Download crisp PNG frames, animated SVG vectors, browser encoded GIF loops, or WebM video clips without leaving the workspace.',
+                },
+              ].map((item) => (
+                <div key={item.step} className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-8">
+                  <p className="font-mono-num caption-1 text-[#D9E86C] mb-4">{item.step}.</p>
+                  <h3 className="heading-5 text-[#F5F0E8]">{item.title}</h3>
+                  <p className="body-6 text-[#C8C3B9] mt-3">{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* Live specimen gallery */}
+        <section id="specimens" className="py-24 px-4 sm:px-8">
+          <RevealBlock className="mx-auto max-w-[1200px]">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-12">
+              <div className="max-w-[620px]">
+                <p className="caption-3 text-[#D9E86C] mb-3">Playable templates</p>
+                <h2 className="heading-2 text-[#F5F0E8]">
+                  Hover to preview live compositions
+                </h2>
+              </div>
+              <p className="caption-2 text-[#969188]">
+                Click any specimen to open an editable copy inside the studio
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {specimenDocs.map((doc) => (
+                <button
