@@ -728,3 +728,85 @@ export function InspectorPanel({
                     value={selectedLayer.shadowOffsetX}
                     onChange={(e) => update({ shadowOffsetX: Number(e.target.value) || 0 })}
                     className="w-full px-2 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
+                  />
+                </label>
+                <label className="block">
+                  <span className="caption-5 text-[#969188] block mb-1">Offset Y</span>
+                  <input
+                    type="number"
+                    value={selectedLayer.shadowOffsetY}
+                    onChange={(e) => update({ shadowOffsetY: Number(e.target.value) || 0 })}
+                    className="w-full px-2 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">Blur and distortion</p>
+              <div>
+                <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                  <span>Gaussian blur</span>
+                  <span className="font-mono-num">{selectedLayer.blur.toFixed(1)}px</span>
+                </div>
+                <input
+                  type="range"
+                  className="studio-range w-full"
+                  min={0}
+                  max={30}
+                  step={0.5}
+                  value={selectedLayer.blur}
+                  onChange={(e) => update({ blur: Number(e.target.value) })}
+                />
+              </div>
+              <div>
+                <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                  <span>Horizontal skew</span>
+                  <span className="font-mono-num">{selectedLayer.skewX} deg</span>
+                </div>
+                <input
+                  type="range"
+                  className="studio-range w-full"
+                  min={-35}
+                  max={35}
+                  step={1}
+                  value={selectedLayer.skewX}
+                  onChange={(e) => update({ skewX: Number(e.target.value) })}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">Clip reveal and blend</p>
+              <select
+                value={selectedLayer.clipReveal}
+                onChange={(e) => update({ clipReveal: e.target.value as ClipRevealMode })}
+                aria-label="Clip reveal mask"
+                className="w-full px-2.5 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-2"
+              >
+                <option value="none">No mask</option>
+                <option value="bottom">Reveal from bottom</option>
+                <option value="top">Reveal from top</option>
+                <option value="left">Reveal from left</option>
+                <option value="right">Reveal from right</option>
+                <option value="center">Split from center</option>
+              </select>
+
+              <select
+                value={selectedLayer.blendMode}
+                onChange={(e) => update({ blendMode: e.target.value as BlendModeType })}
+                aria-label="Blend mode"
+                className="w-full px-2.5 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-2"
+              >
+                <option value="normal">Normal blend</option>
+                <option value="screen">Screen</option>
+                <option value="multiply">Multiply</option>
+                <option value="difference">Difference</option>
+              </select>
+            </div>
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}
