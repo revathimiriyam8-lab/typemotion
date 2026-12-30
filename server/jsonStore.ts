@@ -107,3 +107,58 @@ function safeReadJson<T>(filePath: string, fallback: T): T {
   return fallback;
 }
 
+export function readUsers(): StoredUser[] {
+  const data = safeReadJson<StoredUser[]>(USERS_FILE, []);
+  return Array.isArray(data) ? data : [];
+}
+export function writeUsers(users: StoredUser[]): void {
+  atomicWriteJson(USERS_FILE, users);
+}
+
+export function readSessions(): StoredSession[] {
+  const data = safeReadJson<StoredSession[]>(SESSIONS_FILE, []);
+  return Array.isArray(data) ? data : [];
+}
+export function writeSessions(sessions: StoredSession[]): void {
+  atomicWriteJson(SESSIONS_FILE, sessions);
+}
+
+export function readProjects(): ProjectDocument[] {
+  const data = safeReadJson<ProjectDocument[]>(PROJECTS_FILE, []);
+  return Array.isArray(data) ? data : [];
+}
+export function writeProjects(projects: ProjectDocument[]): void {
+  atomicWriteJson(PROJECTS_FILE, projects);
+}
+
+export function readPresets(): MotionPresetItem[] {
+  const data = safeReadJson<MotionPresetItem[]>(PRESETS_FILE, SYSTEM_PRESETS);
+  if (!Array.isArray(data) || data.length === 0) {
+    atomicWriteJson(PRESETS_FILE, SYSTEM_PRESETS);
+    return SYSTEM_PRESETS;
+  }
+  return data;
+}
+export function writePresets(presets: MotionPresetItem[]): void {
+  atomicWriteJson(PRESETS_FILE, presets);
+}
+
+export function getStorageSummary(): {
+  dataDirectory: string;
+  usersCount: number;
+  projectsCount: number;
+  presetsCount: number;
+  backupsCount: number;
+} {
+  ensureDataDirs();
+  const backups = fs.existsSync(BACKUP_DIR)
+    ? fs.readdirSync(BACKUP_DIR).filter((f) => f.endsWith('.json'))
+    : [];
+  return {
+    dataDirectory: 'data/',
+    usersCount: readUsers().length,
+    projectsCount: readProjects().length,
+    presetsCount: readPresets().length,
+    backupsCount: backups.length,
+  };
+}
