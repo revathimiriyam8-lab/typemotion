@@ -647,3 +647,84 @@ export function InspectorPanel({
                   );
                 })}
               </div>
+            </div>
+
+            <div className="space-y-2 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">Save motion as preset</p>
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={presetName}
+                  onChange={(e) => setPresetName(e.target.value)}
+                  placeholder="Preset name"
+                  className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-4"
+                />
+                <button
+                  type="button"
+                  disabled={!presetName.trim() || savingPreset}
+                  onClick={handleSavePreset}
+                  aria-label="Save as preset"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#272727] border border-[#3E3E3E] text-[#D9E86C] hover:bg-[#313131] disabled:opacity-40 cursor-pointer"
+                >
+                  <BookmarkSimple size={16} />
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === 'effects' && (
+          <>
+            <div className="space-y-3">
+              <p className="caption-3 text-[#C8C3B9]">Text outline</p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={selectedLayer.strokeColor}
+                  onChange={(e) => update({ strokeColor: e.target.value })}
+                  aria-label="Outline stroke color"
+                  className="w-8 h-8 rounded border border-[#313131] bg-transparent cursor-pointer"
+                />
+                <div className="flex-1">
+                  <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                    <span>Stroke width</span>
+                    <span className="font-mono-num">{selectedLayer.strokeWidth}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    className="studio-range w-full"
+                    min={0}
+                    max={14}
+                    step={0.5}
+                    value={selectedLayer.strokeWidth}
+                    onChange={(e) => update({ strokeWidth: Number(e.target.value) })}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">Shadow</p>
+              <div>
+                <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                  <span>Shadow blur</span>
+                  <span className="font-mono-num">{selectedLayer.shadowBlur}px</span>
+                </div>
+                <input
+                  type="range"
+                  className="studio-range w-full"
+                  min={0}
+                  max={60}
+                  step={1}
+                  value={selectedLayer.shadowBlur}
+                  onChange={(e) => update({ shadowBlur: Number(e.target.value) })}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="block">
+                  <span className="caption-5 text-[#969188] block mb-1">Offset X</span>
+                  <input
+                    type="number"
+                    value={selectedLayer.shadowOffsetX}
+                    onChange={(e) => update({ shadowOffsetX: Number(e.target.value) || 0 })}
+                    className="w-full px-2 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] font-mono-num caption-2"
