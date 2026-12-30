@@ -84,3 +84,89 @@ export function EditorPage({ projectId, onBack, onToast }: EditorPageProps) {
       .finally(() => {
         if (active) setLoading(false);
       });
+    return () => {
+      active = false;
+    };
+  }, [projectId]);
+
+  // Fit canvas zoom gracefully on mount
+  useEffect(() => {
+    if (!project || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const availW = Math.max(320, rect.width - 64);
+    const availH = Math.max(240, rect.height - 64);
+    const fit = Math.min(availW / project.width, availH / project.height, 1);
+    setZoom(Number(Math.max(0.25, fit).toFixed(2)));
+    setPan({ x: 0, y: 0 });
+  }, [project?.id, project?.width, project?.height]);
+
+  const persistProject = useCallback(
+    async (doc: ProjectDocument) => {
+      setSaveState('saving');
+      try {
+        await api.updateProject(doc.id, doc);
+        setSaveState('saved');
+      } catch (err) {
+        setSaveState('dirty');
+        onToast('error', err instanceof Error ? err.message : 'Save failed.');
+      }
+    },
+    [onToast]
+  );
+
+  // Push change to history and schedule optional autosave
+  const commitChange = useCallback(
+    (updater: (prev: ProjectDocument) => ProjectDocument, recordHistory = true) => {
+      setProject((prev) => {
+        if (!prev) return prev;
+        const next = updater(prev);
+        if (recordHistory) {
+          setPast((h) => [...h.slice(-39), prev]);
+          setFuture([]);
+        }
+        setSaveState('dirty');
+
+        if (user?.settings?.autoSave !== false) {
+          if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+          saveTimerRef.current = window.setTimeout(() => {
+            persistProject(next);
+          }, 1200);
+        }
+        return next;
+      });
+    },
+    [persistProject, user?.settings?.autoSave]
+  );
+
+  const handleManualSave = useCallback(() => {
+    if (!projectRef.current) return;
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    persistProject(projectRef.current).then(() => {
+      onToast('success', 'Project saved.');
+    });
+  }, [persistProject, onToast]);
+
+  const handleUndo = useCallback(() => {
+    setPast((prevPast) => {
+      if (prevPast.length === 0 || !projectRef.current) return prevPast;
+      const previous = prevPast[prevPast.length - 1];
+      setFuture((f) => [projectRef.current!, ...f.slice(0, 39)]);
+      setProject(previous);
+      setSaveState('dirty');
+      return prevPast.slice(0, -1);
+    });
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    setFuture((prevFuture) => {
+      if (prevFuture.length === 0 || !projectRef.current) return prevFuture;
+      const next = prevFuture[0];
+      setPast((p) => [...p.slice(-39), projectRef.current!]);
+      setProject(next);
+      setSaveState('dirty');
+      return prevFuture.slice(1);
+    });
+  }, []);
+
+  // Playback loop
+  useEffect(() => {
