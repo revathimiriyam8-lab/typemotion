@@ -27,3 +27,32 @@ export function LegalPage({
 
         <div className="mt-8 space-y-6 body-3 text-[#C8C3B9]">
           {isPrivacy ? (
+            <>
+              <p>
+                TypeMotion stores your account name, email address, hashed password, preferences, projects, and custom presets in local JSON files inside this application workspace.
+              </p>
+              <p>
+                Your content is never sent to external AI services, advertising networks, or third party analytics trackers. Exports such as PNG, SVG, GIF, and WebM are rendered directly inside your browser.
+              </p>
+              <p>
+                Session tokens are stored as SHA 256 hashes on the server and delivered through HTTP only cookies. You may sign out or update your password at any time from your account settings.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                You retain full ownership of all typography compositions, custom presets, and exported media you create in TypeMotion.
+              </p>
+              <p>
+                Starter templates and motion presets included with the workspace may be edited, duplicated, and exported for personal or commercial compositions without attribution requirements.
+              </p>
+              <p>
+                This application writes projects to local JSON storage with automatic backup rotation. Use the Export JSON button inside the studio to keep portable copies of important projects.
+              </p>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
