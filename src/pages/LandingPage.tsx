@@ -426,3 +426,89 @@ export function LandingPage({ isAuthenticated, onNavigate, onOpenTemplate }: Lan
                 <p className="caption-3 text-[#7771E8] mb-3">Questions and answers</p>
                 <h2 className="heading-3 text-[#F5F0E8]">
                   Details before you start
+                </h2>
+              </div>
+
+              <div className="lg:col-span-8 flex flex-col gap-3">
+                {FAQ_ITEMS.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div
+                      key={item.q}
+                      className="rounded-xl border border-[#313131] bg-[#1F1F1F] overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left cursor-pointer hover:bg-[#272727] motion-color"
+                      >
+                        <span className="title-3 text-[#F5F0E8]">{item.q}</span>
+                        <CaretDown
+                          size={18}
+                          className="text-[#969188] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-6 pb-5 pt-1 body-6 text-[#C8C3B9]">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* Final CTA */}
+        <section className="py-24 px-4 sm:px-8">
+          <RevealBlock className="mx-auto max-w-[1200px]">
+            <div className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-10 sm:p-16 text-center flex flex-col items-center">
+              <h2 className="heading-2 text-[#F5F0E8] max-w-[600px]">
+                Bring your next headline to life
+              </h2>
+              <p className="body-3 text-[#C8C3B9] mt-4 max-w-[520px]">
+                Create a free local account to save compositions, store custom animation presets, and export production ready frames immediately.
+              </p>
+              <button
+                type="button"
+                onClick={primaryAction}
+                className="button-md btn-press mt-8 inline-flex items-center gap-2 bg-[#D9E86C] text-[#171717] hover:bg-[#C8D856] px-4 py-2 rounded-lg motion-color cursor-pointer"
+              >
+                {isAuthenticated ? 'Open studio' : 'Start creating'}
+                <ArrowRight size={18} weight="bold" />
+              </button>
+            </div>
+          </RevealBlock>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-[#313131] py-12 px-4 sm:px-8">
+        <div className="mx-auto max-w-[1200px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div>
+            <p className="title-3 font-semibold text-[#F5F0E8]">TypeMotion</p>
+            <p className="caption-5 text-[#969188] mt-1">Make Words Move · Local kinetic typography studio</p>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-6 caption-2 text-[#C8C3B9]">
+            <button type="button" onClick={() => onNavigate('/auth?mode=login')} className="hover:text-[#F5F0E8] cursor-pointer">
+              Sign in
+            </button>
+            <button type="button" onClick={() => onNavigate('/auth?mode=register')} className="hover:text-[#F5F0E8] cursor-pointer">
+              Create account
+            </button>
+            <button type="button" onClick={() => onNavigate('/privacy')} className="hover:text-[#F5F0E8] cursor-pointer">
+              Privacy policy
+            </button>
+            <button type="button" onClick={() => onNavigate('/terms')} className="hover:text-[#F5F0E8] cursor-pointer">
+              Terms of use
+            </button>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
