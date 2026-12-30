@@ -828,3 +828,87 @@ export function DashboardPage({
                   className="button-sm self-start px-4 py-2 rounded-lg border border-[#3E3E3E] bg-[#272727] text-[#F5F0E8] hover:bg-[#313131] cursor-pointer"
                 >
                   Update password
+                </button>
+              </form>
+
+              <section className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-6 flex flex-col gap-4">
+                <h2 className="heading-6 text-[#F5F0E8]">Workspace defaults</h2>
+                <label className="flex items-center justify-between gap-4 body-6 text-[#C8C3B9]">
+                  <span>Enable automatic save inside the editor</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(user?.settings?.autoSave)}
+                    onChange={(e) =>
+                      updateProfile({ settings: { autoSave: e.target.checked } }).then(() =>
+                        onToast('success', 'Auto save preference saved.')
+                      )
+                    }
+                    className="accent-[#D9E86C] w-4 h-4 cursor-pointer"
+                  />
+                </label>
+                <label className="flex items-center justify-between gap-4 body-6 text-[#C8C3B9]">
+                  <span>Snap dragged layers to center guides</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(user?.settings?.snapToGrid)}
+                    onChange={(e) =>
+                      updateProfile({ settings: { snapToGrid: e.target.checked } }).then(() =>
+                        onToast('success', 'Snap preference saved.')
+                      )
+                    }
+                    className="accent-[#D9E86C] w-4 h-4 cursor-pointer"
+                  />
+                </label>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="body-6 text-[#C8C3B9]">Default aspect ratio</span>
+                  <select
+                    value={user?.settings?.defaultAspect || '16:9'}
+                    onChange={(e) =>
+                      updateProfile({ settings: { defaultAspect: e.target.value } }).then(() =>
+                        onToast('success', 'Default canvas ratio updated.')
+                      )
+                    }
+                    className="px-3 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] body-6"
+                  >
+                    {CANVAS_ASPECT_PRESETS.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-6 flex flex-col gap-3">
+                <h2 className="heading-6 text-[#F5F0E8]">Local JSON storage</h2>
+                <p className="caption-2 text-[#969188]">
+                  Records are written atomically to local JSON files with automatic backup copies before every overwrite.
+                </p>
+                {storageInfo && (
+                  <dl className="grid grid-cols-2 gap-3 pt-2 font-mono-num caption-2">
+                    <div className="rounded-lg bg-[#181818] border border-[#313131] p-3">
+                      <dt className="text-[#969188]">Directory</dt>
+                      <dd className="text-[#F5F0E8] mt-1">{storageInfo.dataDirectory}</dd>
+                    </div>
+                    <div className="rounded-lg bg-[#181818] border border-[#313131] p-3">
+                      <dt className="text-[#969188]">Projects stored</dt>
+                      <dd className="text-[#F5F0E8] mt-1">{storageInfo.projectsCount}</dd>
+                    </div>
+                    <div className="rounded-lg bg-[#181818] border border-[#313131] p-3">
+                      <dt className="text-[#969188]">Presets stored</dt>
+                      <dd className="text-[#F5F0E8] mt-1">{storageInfo.presetsCount}</dd>
+                    </div>
+                    <div className="rounded-lg bg-[#181818] border border-[#313131] p-3">
+                      <dt className="text-[#969188]">Backup copies</dt>
+                      <dd className="text-[#D9E86C] mt-1">{storageInfo.backupsCount}</dd>
+                    </div>
+                  </dl>
+                )}
+              </section>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
