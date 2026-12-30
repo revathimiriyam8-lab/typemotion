@@ -37,3 +37,42 @@ export function CompositionPreview({
     let rafId = 0;
     let startTs = performance.now();
     let mounted = true;
+    const safeDur = Math.max(0.5, project.duration);
+
+    const drawFrame = (t: number) => {
+      const clampedT = Math.max(0, Math.min(safeDur, t));
+      renderCompositionToCanvas(ctx, project, clampedT, {
+        showGuides,
+        selectedLayerId: null,
+      });
+      onTimeUpdate?.(clampedT);
+    };
+
+    const tick = (now: number) => {
+      if (!mounted) return;
+      const shouldRun =
+        !prefersReduced && ((autoPlay && !playOnHover) || (playOnHover && hoveredRef.current));
+
+      if (!shouldRun) {
+        drawFrame(Math.min(staticTime, safeDur * 0.6));
+        return;
+      }
+
+      const elapsed = (now - startTs) / 1000;
+      const t = project.loop ? elapsed % safeDur : Math.min(elapsed, safeDur);
+      drawFrame(t);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    // Draw initial frame immediately and redraw after webfonts settle
+    drawFrame(Math.min(staticTime, safeDur * 0.6));
+    if (typeof document !== 'undefined' && document.fonts) {
+      document.fonts.ready.then(() => {
+        if (mounted) {
+          drawFrame(autoPlay && !prefersReduced ? 0.35 : Math.min(staticTime, safeDur * 0.6));
+        }
+      });
+    }
+
+    if (autoPlay && !playOnHover && !prefersReduced) {
+      startTs = performance.now();
