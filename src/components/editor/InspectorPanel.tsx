@@ -485,3 +485,84 @@ export function InspectorPanel({
                   min={0}
                   max={1}
                   step={0.01}
+                  value={selectedLayer.opacity}
+                  onChange={(e) => update({ opacity: Number(e.target.value) })}
+                />
+              </div>
+            </div>
+          </>
+        )}
+
+        {tab === 'motion' && (
+          <>
+            <div className="space-y-3">
+              <p className="caption-3 text-[#C8C3B9]">Entrance animation</p>
+              <select
+                value={selectedLayer.preset}
+                onChange={(e) => update({ preset: e.target.value as AnimationPreset })}
+                aria-label="Entrance preset"
+                className="w-full px-2.5 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-2"
+              >
+                {ANIMATION_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={selectedLayer.easing}
+                onChange={(e) => update({ easing: e.target.value as EasingType })}
+                aria-label="Easing curve"
+                className="w-full px-2.5 py-2 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-2"
+              >
+                {EASINGS.map((ease) => (
+                  <option key={ease.id} value={ease.id}>
+                    {ease.label}
+                  </option>
+                ))}
+              </select>
+
+              <div>
+                <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                  <span>Entrance duration</span>
+                  <span className="font-mono-num">{selectedLayer.enterDuration.toFixed(2)}s</span>
+                </div>
+                <input
+                  type="range"
+                  className="studio-range w-full"
+                  min={0.1}
+                  max={4}
+                  step={0.05}
+                  value={selectedLayer.enterDuration}
+                  onChange={(e) => update({ enterDuration: Number(e.target.value) })}
+                />
+              </div>
+
+              {selectedLayer.preset === 'split-rise' && (
+                <div>
+                  <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                    <span>Character stagger</span>
+                    <span className="font-mono-num">{selectedLayer.stagger.toFixed(3)}s</span>
+                  </div>
+                  <input
+                    type="range"
+                    className="studio-range w-full"
+                    min={0.01}
+                    max={0.16}
+                    step={0.005}
+                    value={selectedLayer.stagger}
+                    onChange={(e) => update({ stagger: Number(e.target.value) })}
+                  />
+                </div>
+              )}
+
+              {selectedLayer.preset === 'wave' && (
+                <>
+                  <div>
+                    <div className="flex justify-between caption-5 text-[#969188] mb-1">
+                      <span>Wave amplitude</span>
+                      <span className="font-mono-num">{selectedLayer.waveAmplitude}px</span>
+                    </div>
+                    <input
+                      type="range"
