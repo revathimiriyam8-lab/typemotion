@@ -579,3 +579,86 @@ export function DashboardPage({
                         <CompositionPreview
                           project={proj}
                           autoPlay={false}
+                          playOnHover={true}
+                          staticTime={Math.min(1.6, proj.duration * 0.5)}
+                        />
+                      </button>
+
+                      <div className="flex items-start justify-between gap-2 px-1">
+                        <button
+                          type="button"
+                          onClick={() => onOpenProject(proj.id)}
+                          className="text-left min-w-0 cursor-pointer"
+                        >
+                          <h2 className="title-4 text-[#F5F0E8] truncate hover:text-[#D9E86C] motion-color">
+                            {proj.title}
+                          </h2>
+                          <p className="caption-5 text-[#969188] font-mono-num mt-0.5">
+                            {proj.category} · {proj.width}x{proj.height} · {proj.duration}s
+                          </p>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={proj.starred ? 'Remove from favorites' : 'Mark as favorite'}
+                          onClick={() => handleToggleStar(proj)}
+                          className="p-1.5 rounded-lg text-[#969188] hover:text-[#D9E86C] cursor-pointer"
+                        >
+                          <Star size={16} weight={proj.starred ? 'fill' : 'regular'} className={proj.starred ? 'text-[#D9E86C]' : ''} />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-[#313131] px-1">
+                        <span className="caption-5 text-[#969188]">
+                          {proj.layers.length} {proj.layers.length === 1 ? 'layer' : 'layers'}
+                        </span>
+
+                        {confirmDeleteId === proj.id ? (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(proj.id)}
+                              className="caption-3 text-[#F27C7C] hover:underline cursor-pointer"
+                            >
+                              Confirm delete
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="caption-4 text-[#969188] hover:text-[#F5F0E8] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              aria-label={`Duplicate ${proj.title}`}
+                              onClick={() => handleDuplicate(proj.id)}
+                              className="p-1.5 rounded-lg text-[#969188] hover:text-[#F5F0E8] hover:bg-[#272727] cursor-pointer"
+                            >
+                              <Copy size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Export JSON for ${proj.title}`}
+                              onClick={() => {
+                                exportProjectToJSON(proj);
+                                onToast('success', `Downloaded ${proj.title} JSON.`);
+                              }}
+                              className="p-1.5 rounded-lg text-[#969188] hover:text-[#F5F0E8] hover:bg-[#272727] cursor-pointer"
+                            >
+                              <DownloadSimple size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${proj.title}`}
+                              onClick={() => setConfirmDeleteId(proj.id)}
+                              className="p-1.5 rounded-lg text-[#969188] hover:text-[#F27C7C] hover:bg-[#272727] cursor-pointer"
+                            >
+                              <Trash size={15} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </article>
