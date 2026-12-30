@@ -164,3 +164,86 @@ export function DashboardPage({
             width: Math.round(presetAspect.width * 0.68),
             fontSize: Math.max(20, Math.round(Math.min(presetAspect.width, presetAspect.height) * 0.036)),
             fontFamily: 'Manrope',
+            fontWeight: 500,
+            color: '#D9E86C',
+            preset: 'fade',
+            startTime: 0.6,
+            endTime: 4.5,
+            enterDuration: 0.7,
+          }),
+        ],
+      });
+      setProjects((prev) => [project, ...prev]);
+      onOpenProject(project.id);
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Could not create composition.');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleUseTemplate = async (tplId: string) => {
+    const tpl = TEMPLATE_PROJECTS.find((t) => t.id === tplId);
+    if (!tpl) return;
+    setCreating(true);
+    try {
+      const { project } = await api.createProject({
+        title: tpl.title,
+        description: tpl.description,
+        category: tpl.category,
+        width: tpl.width,
+        height: tpl.height,
+        fps: tpl.fps,
+        duration: tpl.duration,
+        loop: tpl.loop,
+        backgroundColor: tpl.backgroundColor,
+        gridVisible: false,
+        safeAreaVisible: false,
+        layers: tpl.layers.map((l, idx) => ({
+          ...l,
+          id: `lyr_${Date.now()}_${idx}`,
+        })),
+      });
+      setProjects((prev) => [project, ...prev]);
+      onToast('success', `Created project from ${tpl.title}.`);
+      onOpenProject(project.id);
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Could not duplicate template.');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleDuplicate = async (id: string) => {
+    try {
+      const { project } = await api.duplicateProject(id);
+      setProjects((prev) => [project, ...prev]);
+      onToast('success', `Duplicated ${project.title}.`);
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Duplicate failed.');
+    }
+  };
+
+  const handleToggleStar = async (proj: ProjectDocument) => {
+    try {
+      const { project } = await api.updateProject(proj.id, {
+        ...proj,
+        starred: !proj.starred,
+      });
+      setProjects((prev) => prev.map((p) => (p.id === project.id ? project : p)));
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Update failed.');
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await api.deleteProject(id);
+      setProjects((prev) => prev.filter((p) => p.id !== id));
+      setConfirmDeleteId(null);
+      onToast('success', 'Project removed from your library.');
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Delete failed.');
+    }
+  };
+
