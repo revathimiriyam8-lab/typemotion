@@ -43,3 +43,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const { user: loggedIn } = await api.login({ email, password });
+      setUser(loggedIn);
+      if (loggedIn.settings?.theme) applyTheme(loggedIn.settings.theme);
+      return loggedIn;
+    },
+    [applyTheme]
+  );
+
+  const register = useCallback(
+    async (name: string, email: string, password: string) => {
+      const { user: created } = await api.register({ name, email, password });
+      setUser(created);
+      if (created.settings?.theme) applyTheme(created.settings.theme);
+      return created;
+    },
+    [applyTheme]
+  );
+
+  const logout = useCallback(async () => {
+    await api.logout();
+    setUser(null);
+    applyTheme('dark');
+  }, [applyTheme]);
+
+  const updateProfile = useCallback(
+    async (payload: { name?: string; settings?: Partial<UserSettings> }) => {
+      const { user: updated } = await api.updateProfile(payload);
+      setUser(updated);
+      if (updated.settings?.theme) applyTheme(updated.settings.theme);
+      return updated;
+    },
+    [applyTheme]
+  );
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, refresh }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}
