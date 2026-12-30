@@ -55,3 +55,61 @@ function AppRouter() {
       const tpl = TEMPLATE_PROJECTS.find((t) => t.id === templateId);
       if (!tpl) {
         navigate('/dashboard');
+        return;
+      }
+      try {
+        const { project } = await api.createProject({
+          title: tpl.title,
+          description: tpl.description,
+          category: tpl.category,
+          width: tpl.width,
+          height: tpl.height,
+          fps: tpl.fps,
+          duration: tpl.duration,
+          loop: tpl.loop,
+          backgroundColor: tpl.backgroundColor,
+          gridVisible: false,
+          safeAreaVisible: false,
+          layers: tpl.layers.map((l, idx) => ({
+            ...l,
+            id: `lyr_${Date.now()}_${idx}`,
+          })),
+        });
+        navigate(`/editor/${project.id}`);
+      } catch (err) {
+        pushToast('error', err instanceof Error ? err.message : 'Could not open template.');
+      }
+    },
+    [user, navigate, pushToast]
+  );
+
+  // Protected route guard
+  if (!loading && (pathname === '/dashboard' || pathname.startsWith('/editor/')) && !user) {
+    return (
+      <>
+        <AuthPage
+          initialMode="login"
+          onNavigate={navigate}
+          onSuccess={() => navigate(route)}
+        />
+        <ToastStack toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
+  }
+
+  let view: React.ReactNode = null;
+
+  if (pathname === '/' || pathname === '') {
+    view = (
+      <LandingPage
+        isAuthenticated={Boolean(user)}
+        onNavigate={navigate}
+        onOpenTemplate={handleOpenTemplate}
+      />
+    );
+  } else if (pathname === '/auth') {
+    const mode = params.get('mode') === 'register' ? 'register' : 'login';
+    const tpl = params.get('template');
+    view = (
+      <AuthPage
+        initialMode={mode}
