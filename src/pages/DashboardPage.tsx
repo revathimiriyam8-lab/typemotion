@@ -330,3 +330,86 @@ export function DashboardPage({
     { id: 'presets', label: 'Presets', icon: <SlidersHorizontal size={18} /> },
     { id: 'settings', label: 'Settings', icon: <Gear size={18} /> },
   ];
+
+  const presetPreviewDoc = (preset: MotionPresetItem): ProjectDocument => ({
+    id: preset.id,
+    ownerId: preset.ownerId,
+    title: preset.name,
+    description: preset.description,
+    category: 'title',
+    width: 640,
+    height: 360,
+    fps: 30,
+    duration: 3.4,
+    loop: true,
+    backgroundColor: '#131209',
+    gridVisible: false,
+    safeAreaVisible: false,
+    createdAt: '',
+    updatedAt: '',
+    layers: [
+      makeLayer({
+        id: `pv_${preset.id}`,
+        name: 'Sample',
+        text: 'MOTION',
+        x: 320,
+        y: 180,
+        width: 560,
+        fontFamily: 'Syne',
+        fontSize: 82,
+        fontWeight: 700,
+        color: '#F5F0E8',
+        startTime: 0.1,
+        endTime: 3.4,
+        preset: preset.preset,
+        enterDuration: preset.enterDuration,
+        exitPreset: preset.exitPreset,
+        exitDuration: preset.exitDuration,
+        easing: preset.easing,
+        stagger: preset.stagger,
+        waveAmplitude: preset.waveAmplitude,
+        waveFrequency: preset.waveFrequency,
+        clipReveal: preset.clipReveal || 'none',
+        keyframes: preset.keyframes || {},
+      }),
+    ],
+  });
+
+  return (
+    <div className="min-h-screen bg-[#181818] text-[#F5F0E8] flex">
+      {/* Desktop sidebar */}
+      <aside className="hidden md:flex w-60 shrink-0 flex-col justify-between border-r border-[#313131] bg-[#1F1F1F] p-4">
+        <div>
+          <button
+            type="button"
+            onClick={() => onNavigate('/')}
+            className="title-2 font-semibold text-[#F5F0E8] px-3 py-2 cursor-pointer text-left w-full"
+          >
+            TypeMotion
+          </button>
+
+          <nav aria-label="Workspace" className="mt-6 flex flex-col gap-1">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg body-5 motion-color cursor-pointer ${
+                  tab === item.id
+                    ? 'bg-[#272727] text-[#D9E86C]'
+                    : 'text-[#C8C3B9] hover:text-[#F5F0E8] hover:bg-[#272727]/60'
+                }`}
+              >
+                {item.icon}
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="pt-4 border-t border-[#313131] flex flex-col gap-3">
+          <div className="px-3">
+            <p className="body-5 text-[#F5F0E8] truncate">{user?.name}</p>
+            <p className="caption-5 text-[#969188] truncate">{user?.email}</p>
+          </div>
+          <button
