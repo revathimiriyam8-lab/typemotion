@@ -322,3 +322,85 @@ export function InspectorPanel({
                   <span className="font-mono-num">{selectedLayer.letterSpacing.toFixed(2)}em</span>
                 </div>
                 <input
+                  type="range"
+                  className="studio-range w-full"
+                  min={-0.12}
+                  max={0.4}
+                  step={0.01}
+                  value={selectedLayer.letterSpacing}
+                  onChange={(e) => update({ letterSpacing: Number(e.target.value) })}
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1 bg-[#181818] border border-[#313131] rounded-lg p-1">
+                  {(
+                    [
+                      { id: 'left', icon: <TextAlignLeft size={14} /> },
+                      { id: 'center', icon: <TextAlignCenter size={14} /> },
+                      { id: 'right', icon: <TextAlignRight size={14} /> },
+                    ] as const
+                  ).map((al) => (
+                    <button
+                      key={al.id}
+                      type="button"
+                      aria-label={`Align ${al.id}`}
+                      onClick={() => update({ textAlign: al.id })}
+                      className={`p-1.5 rounded cursor-pointer ${
+                        selectedLayer.textAlign === al.id
+                          ? 'bg-[#272727] text-[#D9E86C]'
+                          : 'text-[#969188] hover:text-[#F5F0E8]'
+                      }`}
+                    >
+                      {al.icon}
+                    </button>
+                  ))}
+                </div>
+
+                <select
+                  value={selectedLayer.textTransform}
+                  aria-label="Text transform"
+                  onChange={(e) => update({ textTransform: e.target.value as TextTransformMode })}
+                  className="flex-1 px-2 py-1.5 rounded-lg border border-[#313131] bg-[#181818] text-[#F5F0E8] caption-4"
+                >
+                  <option value="none">Normal case</option>
+                  <option value="uppercase">Uppercase</option>
+                  <option value="lowercase">Lowercase</option>
+                  <option value="capitalize">Title case</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-3 border-t border-[#313131]">
+              <p className="caption-3 text-[#C8C3B9]">Fill and plate</p>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={selectedLayer.color === 'transparent' ? '#F5F0E8' : selectedLayer.color}
+                  onChange={(e) => update({ color: e.target.value })}
+                  aria-label="Text fill color"
+                  className="w-8 h-8 rounded border border-[#313131] bg-transparent cursor-pointer"
+                />
+                {SWATCHES.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() => update({ color: hex })}
+                    aria-label={`Text color ${hex}`}
+                    className="w-5 h-5 rounded border border-[#575757] cursor-pointer"
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+                <button
+                  type="button"
+                  onClick={() => update({ color: selectedLayer.color === 'transparent' ? '#F5F0E8' : 'transparent' })}
+                  className="caption-5 text-[#969188] hover:text-[#F5F0E8] ml-auto cursor-pointer"
+                >
+                  {selectedLayer.color === 'transparent' ? 'Fill' : 'None'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="caption-5 text-[#969188]">Highlight strip</span>
+                <div className="flex items-center gap-2">
+                  <input
