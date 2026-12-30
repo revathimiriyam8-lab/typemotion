@@ -52,3 +52,58 @@ export function ensureDataDirs(): void {
 
 /**
  * Safely writes JSON using a temp file + rename swap and rotating backup copy.
+ */
+function atomicWriteJson<T>(filePath: string, data: T): void {
+  const serialized = JSON.stringify(data, null, 2);
+  JSON.parse(serialized);
+
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpPath, serialized, 'utf-8');
+
+  if (fs.existsSync(filePath)) {
+    const base = path.basename(filePath, '.json');
+    const bakPath = path.resolve(BACKUP_DIR, `${base}.bak.json`);
+    if (bakPath.startsWith(BACKUP_DIR + path.sep)) {
+      try {
+        fs.copyFileSync(filePath, bakPath);
+      } catch {
+        // Ignore transient backup copy lock
+      }
+    }
+  }
+
+  fs.renameSync(tmpPath, filePath);
+}
+
+/**
+ * Safely reads JSON with automatic recovery from backup if primary JSON is corrupted.
+ */
+function safeReadJson<T>(filePath: string, fallback: T): T {
+  const tryParse = (target: string): T | null => {
+    try {
+      if (!fs.existsSync(target)) return null;
+      const raw = fs.readFileSync(target, 'utf-8');
+      if (!raw.trim()) return null;
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  };
+
+  const primary = tryParse(filePath);
+  if (primary !== null) return primary;
+
+  const base = path.basename(filePath, '.json');
+  const bakPath = path.resolve(BACKUP_DIR, `${base}.bak.json`);
+  if (bakPath.startsWith(BACKUP_DIR + path.sep)) {
+    const recovered = tryParse(bakPath);
+    if (recovered !== null) {
+      atomicWriteJson(filePath, recovered);
+      return recovered;
+    }
+  }
+
+  atomicWriteJson(filePath, fallback);
+  return fallback;
+}
+
