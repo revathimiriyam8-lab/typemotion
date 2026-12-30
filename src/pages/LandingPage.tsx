@@ -340,3 +340,89 @@ export function LandingPage({ isAuthenticated, onNavigate, onOpenTemplate }: Lan
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {specimenDocs.map((doc) => (
                 <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => onOpenTemplate(doc.id)}
+                  className="group text-left rounded-2xl border border-[#313131] bg-[#1F1F1F] hover:border-[#D9E86C] p-3 motion-color flex flex-col gap-3 cursor-pointer"
+                >
+                  <div className="rounded-xl overflow-hidden bg-[#131209] aspect-[4/3] relative">
+                    <CompositionPreview
+                      project={doc}
+                      autoPlay={false}
+                      playOnHover={true}
+                      staticTime={1.6}
+                    />
+                    <span className="absolute bottom-2 right-2 w-8 h-8 rounded-lg bg-[#181818]/85 border border-[#313131] flex items-center justify-center text-[#F5F0E8] opacity-90 group-hover:bg-[#D9E86C] group-hover:text-[#171717] motion-color">
+                      <Play size={14} weight="fill" />
+                    </span>
+                  </div>
+                  <div className="px-1 pb-1">
+                    <p className="title-4 text-[#F5F0E8]">{doc.title}</p>
+                    <p className="caption-5 text-[#969188] mt-1 font-mono-num">
+                      {doc.category} · {doc.width}x{doc.height} · {doc.duration}s
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* Export format honesty table */}
+        <section className="py-16 px-4 sm:px-8">
+          <RevealBlock className="mx-auto max-w-[1200px]">
+            <div className="rounded-2xl border border-[#313131] bg-[#1F1F1F] p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <DownloadSimple size={24} className="text-[#F0A0C0]" />
+                <h2 className="heading-5 text-[#F5F0E8]">Verified export capabilities</h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[540px]">
+                  <thead>
+                    <tr className="border-b border-[#313131] caption-3 text-[#969188]">
+                      <th className="py-3 pr-6">Format</th>
+                      <th className="py-3 pr-6">Output type</th>
+                      <th className="py-3 pr-6">Encoding method</th>
+                      <th className="py-3">Best suited for</th>
+                    </tr>
+                  </thead>
+                  <tbody className="body-6 text-[#C8C3B9]">
+                    <tr className="border-b border-[#313131]">
+                      <td className="py-3 pr-6 text-[#F5F0E8] font-medium">PNG</td>
+                      <td className="py-3 pr-6">Raster still (1x or 2x)</td>
+                      <td className="py-3 pr-6">Direct Canvas snapshot</td>
+                      <td className="py-3">Poster proofs and overlays</td>
+                    </tr>
+                    <tr className="border-b border-[#313131]">
+                      <td className="py-3 pr-6 text-[#F5F0E8] font-medium">SVG</td>
+                      <td className="py-3 pr-6">Static or animated vector</td>
+                      <td className="py-3 pr-6">Generated CSS keyframe markup</td>
+                      <td className="py-3">Crisp web embeds and print</td>
+                    </tr>
+                    <tr className="border-b border-[#313131]">
+                      <td className="py-3 pr-6 text-[#F5F0E8] font-medium">GIF</td>
+                      <td className="py-3 pr-6">Looping animation</td>
+                      <td className="py-3 pr-6">Local browser frame encoder</td>
+                      <td className="py-3">Chats, docs, and social loops</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 pr-6 text-[#F5F0E8] font-medium">WebM</td>
+                      <td className="py-3 pr-6">Video clip (VP9 or VP8)</td>
+                      <td className="py-3 pr-6">Browser MediaRecorder stream</td>
+                      <td className="py-3">Title cards and reels</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </RevealBlock>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="py-24 px-4 sm:px-8">
+          <RevealBlock className="mx-auto max-w-[1200px]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+              <div className="lg:col-span-4">
+                <p className="caption-3 text-[#7771E8] mb-3">Questions and answers</p>
+                <h2 className="heading-3 text-[#F5F0E8]">
+                  Details before you start
